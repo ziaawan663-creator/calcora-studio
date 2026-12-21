@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Real estate CRM for property dealers. Listings with plots in marla, kanal, sq ft or acres, rentals with deposit and lease dates, leads from Facebook and Instagram, deal stages, follow-ups, WhatsApp and call buttons, commission and reports. English and Urdu, any currency.">
+<meta name="theme-color" content="#0b1220">
+<title>PropertyDesk CRM v1.2 | Real Estate CRM for Property Dealers</title>
+<script>
+  (function(){try{var t=localStorage.getItem('app_theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}})();
+</script>
+<style>
+:root{
+  --bg1:#f4f7fc;--bg2:#e9eef7;--panel:#ffffff;--panel2:#f1f5fb;--input:#ffffff;
+  --line:rgba(20,40,70,.14);--line2:rgba(20,40,70,.08);--text:#0f1b2d;--muted:#55657d;
+  --blue:#1c6fd6;--teal:#0b8f73;--gold:#9a6500;--red:#c2334a;--wa:#1f9d55;
+  --accent-grad:linear-gradient(135deg,#1c6fd6,#4aa8ee);--accent-text:#fff;
+  --btn2:#e6edf8;--btn2-text:#0f1b2d;--danger-bg:rgba(194,51,74,.08);--danger-text:#b1283e;
+  --shadow:0 12px 30px rgba(20,40,70,.10);--toast-bg:#fff;--warn-bg:rgba(154,101,0,.08);--warn-line:rgba(154,101,0,.35);
+  color-scheme:light;
+}
+html[data-theme="dark"]{
+  --bg1:#07101d;--bg2:#101c2e;--panel:rgba(17,30,49,.92);--panel2:#16263d;--input:#0b1728;
+  --line:rgba(190,211,238,.15);--line2:rgba(190,211,238,.08);--text:#edf4ff;--muted:#a8b8ce;
+  --blue:#70c5ff;--teal:#62e0c1;--gold:#f4cb78;--red:#ff8585;--wa:#4fd58a;
+  --accent-grad:linear-gradient(135deg,#3a9edb,#7bd2ff);--accent-text:#061322;
+  --btn2:#223650;--btn2-text:#edf4ff;--danger-bg:rgba(255,133,133,.12);--danger-text:#ffaaaa;
+  --shadow:0 18px 50px rgba(0,0,0,.24);--toast-bg:#16263d;--warn-bg:rgba(244,203,120,.08);--warn-line:rgba(244,203,120,.35);
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:dark){
+  html:not([data-theme="light"]){
+    --bg1:#07101d;--bg2:#101c2e;--panel:rgba(17,30,49,.92);--panel2:#16263d;--input:#0b1728;
+    --line:rgba(190,211,238,.15);--line2:rgba(190,211,238,.08);--text:#edf4ff;--muted:#a8b8ce;
+    --blue:#70c5ff;--teal:#62e0c1;--gold:#f4cb78;--red:#ff8585;--wa:#4fd58a;
+    --accent-grad:linear-gradient(135deg,#3a9edb,#7bd2ff);--accent-text:#061322;
+    --btn2:#223650;--btn2-text:#edf4ff;--danger-bg:rgba(255,133,133,.12);--danger-text:#ffaaaa;
+    --shadow:0 18px 50px rgba(0,0,0,.24);--toast-bg:#16263d;--warn-bg:rgba(244,203,120,.08);--warn-line:rgba(244,203,120,.35);
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 10% 0%,var(--bg2) 0,transparent 40%),var(--bg1);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;min-height:100vh}
+[lang="ur"]{font-family:"Noto Nastaliq Urdu","Segoe UI",Tahoma,serif;line-height:2}
+.wrap{max-width:1200px;margin:auto;padding:16px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:9px 14px;border-radius:10px;font:700 .86rem system-ui;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:var(--blue)}
+.btn.primary{background:var(--accent-grad);color:var(--accent-text);border-color:transparent}
+.btn.danger{background:var(--danger-bg);color:var(--danger-text);border-color:var(--danger-text)}
+.btn.wa{background:var(--wa);color:#fff;border-color:transparent}
+.btn.small{padding:6px 10px;font-size:.8rem}
+select.cur{min-height:auto;padding:8px 10px;border-radius:10px}
+.hero{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:22px;background:linear-gradient(120deg,#0e2a4d,#1c5b8f 55%,#e8a84c);color:#fff;box-shadow:var(--shadow);margin-bottom:16px;min-height:200px}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .txt{position:relative;padding:22px 24px;max-width:70%;text-shadow:0 2px 8px rgba(0,0,0,.35)}
+.eyebrow{font-size:.74rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.9}
+.hero h1{font-size:clamp(1.5rem,3.6vw,2.2rem);margin:6px 0 4px;line-height:1.2}
+.hero p{margin:0;opacity:.92}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.nav button{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:9px 14px;border-radius:999px;font:700 .85rem system-ui;cursor:pointer}
+.nav button.on{background:var(--accent-grad);color:var(--accent-text);border-color:transparent}
+.view{display:none}.view.on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);margin-bottom:16px}
+.card h2{font-size:1.02rem;margin:0 0 12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:var(--shadow)}
+.kpi small{color:var(--muted);font-size:.76rem;display:block}
+.kpi strong{font-size:1.2rem;display:block;margin-top:4px;overflow-wrap:anywhere}
+.teal{color:var(--teal)}.blue{color:var(--blue)}.gold{color:var(--gold)}.red{color:var(--red)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:800px){.grid2{grid-template-columns:1fr}}
+.bar{display:grid;grid-template-columns:130px 1fr 44px;align-items:center;gap:10px;margin:7px 0;font-size:.84rem}
+.bar .track{height:10px;background:var(--panel2);border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.bar .fill{height:100%;background:var(--accent-grad);width:0;transition:width .3s}
+.list{display:grid;gap:8px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);font-size:.88rem;flex-wrap:wrap}
+.item small{color:var(--muted)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+input,select,textarea{width:100%;min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--input);color:var(--text);padding:9px 11px;font:inherit;outline:none}
+textarea{min-height:64px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(28,111,214,.14)}
+input.invalid,select.invalid{border-color:var(--red)}
+.tools input,.tools select{width:auto;min-width:150px;flex:1}
+label{display:block;color:var(--muted);font-size:.8rem;margin:0 0 5px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.form{grid-template-columns:1fr}}
+.form .full{grid-column:1/-1}
+.sect{grid-column:1/-1;font-weight:800;font-size:.86rem;color:var(--blue);margin-top:6px;border-bottom:1px solid var(--line2);padding-bottom:4px}
+.hidden-field{display:none!important}
+.hint{font-size:.75rem;color:var(--muted);margin-top:4px}
+.warnbox{background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:10px;padding:9px 11px;font-size:.82rem;margin-top:6px;display:none}
+.warnbox.show{display:block}
+.err{color:var(--danger-text);font-size:.8rem;margin-top:6px;min-height:1em}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.74rem;font-weight:800;border:1px solid var(--line);background:var(--panel2)}
+.pill.ok{color:var(--teal);border-color:rgba(11,143,115,.4)}
+.pill.warn{color:var(--gold);border-color:rgba(154,101,0,.4)}
+.pill.bad{color:var(--red);border-color:rgba(194,51,74,.4)}
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+th,td{text-align:start;padding:9px 8px;border-bottom:1px solid var(--line2);vertical-align:top}
+th{color:var(--muted);font-weight:700;font-size:.78rem}
+.tablewrap{overflow-x:auto}
+.cards{display:none;gap:10px}
+.rcard{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--panel2);display:grid;gap:8px}
+@media(max-width:700px){.desk{display:none}.cards{display:grid}}
+.empty{color:var(--muted);text-align:center;padding:18px;font-size:.9rem}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:0;width:min(700px,94vw);max-height:92vh;box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.dlg-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+.dlg-body{padding:16px 18px;overflow-y:auto;max-height:70vh}
+.dlg-foot{display:flex;gap:8px;justify-content:flex-end;padding:12px 18px;border-top:1px solid var(--line)}
+.act{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:12px;background:var(--panel2)}
+.act-item{font-size:.84rem;padding:6px 0;border-bottom:1px solid var(--line2)}
+.act-item small{color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--toast-bg);color:var(--text);border:1px solid var(--line);padding:11px 16px;border-radius:12px;box-shadow:var(--shadow);opacity:0;transition:all .25s;pointer-events:none;z-index:60;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{border-color:var(--danger-text);color:var(--danger-text)}
+.footer{text-align:center;color:var(--muted);font-size:.76rem;margin:22px 0 10px}
+.conv{font-size:.8rem;color:var(--muted)}
+@media print{.topbar,.nav,.tools,.btns,.no-print,.hero svg{display:none!important}body{background:#fff;color:#111}.card,.kpi{box-shadow:none;border:1px solid #bbb;background:#fff}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="topbar">
+  <a class="btn" href="../index.html" data-i18n="backMenu">← Back to menu</a>
+  <div class="btns">
+    <select class="cur" id="curSel" aria-label="Currency"></select>
+    <button class="btn" id="langBtn" type="button">اردو</button>
+    <button class="btn" id="themeBtn" type="button">Night mode</button>
+  </div>
+</div>
+
+<header class="hero">
+  <svg viewBox="0 0 1200 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e2a4d"/><stop offset=".6" stop-color="#2b6ba3"/><stop offset="1" stop-color="#f0b964"/></linearGradient></defs>
+    <rect width="1200" height="240" fill="url(#sky)"/>
+    <circle cx="980" cy="70" r="34" fill="#fde9b0" opacity=".85"/>
+    <g fill="#0a1d36" opacity=".55"><rect x="40" y="120" width="70" height="120"/><rect x="120" y="90" width="60" height="150"/><rect x="190" y="140" width="80" height="100"/><rect x="860" y="100" width="72" height="140"/><rect x="940" y="130" width="90" height="110"/><rect x="1040" y="80" width="64" height="160"/></g>
+    <g transform="translate(640 40)" fill="#ffffff" opacity=".96">
+      <polygon points="0,90 130,0 260,90"/><rect x="25" y="90" width="210" height="150"/>
+      <rect x="95" y="150" width="70" height="90" fill="#0e2a4d"/><rect x="45" y="115" width="38" height="38" fill="#fbd27a"/><rect x="177" y="115" width="38" height="38" fill="#fbd27a"/>
+    </g>
+    <rect x="0" y="222" width="1200" height="18" fill="#0a1d36" opacity=".7"/>
+  </svg>
+  <div class="txt">
+    <div class="eyebrow" data-i18n="eyebrow">Real estate CRM</div>
+    <h1 data-i18n="appTitle">PropertyDesk CRM</h1>
+    <p data-i18n="appSub">Listings, leads, deals, follow-ups and commission in one place. Your data is saved in this browser only.</p>
+  </div>
+</header>
+
+<nav class="nav no-print">
+  <button data-view="dashboard" class="on" data-i18n="navDash">Dashboard</button>
+  <button data-view="properties" data-i18n="navProps">Properties</button>
+  <button data-view="deals" data-i18n="navDeals">Leads & Deals</button>
+  <button id="backupBtn" data-i18n="navBackup">Backup (JSON)</button>
+</nav>
+
+<section id="v-dashboard" class="view on">
+  <div class="kpis" id="kpis"></div>
+  <div class="grid2">
+    <div class="card"><h2 data-i18n="pipelineTitle">Deals by stage</h2><div id="stageBars"></div></div>
+    <div class="card"><h2 data-i18n="sourceTitle">Where leads come from</h2><div id="sourceBars"></div><div class="hint" data-i18n="sourceHint">Record the source on each lead. Post and ad links help you see which content brings buyers.</div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h2 data-i18n="followTitle">Follow-ups due (next 7 days)</h2><div class="list" id="followList"></div></div>
+    <div class="card"><h2 data-i18n="recentTitle">Recently updated deals</h2><div class="list" id="recentList"></div></div>
+  </div>
+  <div class="btns no-print"><button class="btn primary" id="sampleBtn" data-i18n="loadSample">Load sample data</button><button class="btn" id="clearSampleBtn" data-arm-key="clearSample" data-i18n="clearSample">Clear sample data</button><button class="btn danger" id="clearAllBtn" data-arm-key="clearAll" data-i18n="clearAll">Clear all data</button><span class="conv" id="sampleNote"></span></div>
+</section>
+
+<section id="v-properties" class="view">
+  <div class="card">
+    <div class="tools no-print">
+      <input id="pSearch" type="search" data-i18n-ph="searchProp" placeholder="Search location, title, owner">
+      <select id="pPurpose"><option value="all" data-i18n="allPurpose">All purposes</option><option value="sale" data-i18n="forSale">For sale</option><option value="rent" data-i18n="forRent">For rent</option></select>
+      <select id="pCat"></select>
+      <button class="btn" id="expPropBtn" data-i18n="exportCsv">Export CSV</button>
+      <button class="btn primary" id="addPropBtn" data-i18n="addProp">+ Add property</button>
+    </div>
+    <div class="tablewrap desk">
+      <table>
+        <thead><tr><th data-i18n="colTitle">Title</th><th data-i18n="colCat">Category</th><th data-i18n="colArea">Area</th><th data-i18n="colPurpose">Purpose</th><th data-i18n="colPrice">Price</th><th data-i18n="colStatus">Status</th><th data-i18n="colOwner">Owner</th><th></th></tr></thead>
+        <tbody id="pBody"></tbody>
+      </table>
+    </div>
+    <div class="cards" id="pCards"></div>
+    <div class="empty" id="pEmpty" hidden></div>
+  </div>
+</section>
+
+<section id="v-deals" class="view">
+  <div class="card">
+    <div class="tools no-print">
+      <input id="dSearch" type="search" data-i18n-ph="searchDeal" placeholder="Search client, phone, property">
+      <select id="dStage"></select>
+      <select id="dSource"></select>
+      <button class="btn" id="expDealBtn" data-i18n="exportCsv">Export CSV</button>
+      <button class="btn primary" id="addDealBtn" data-i18n="addDeal">+ Add lead</button>
+    </div>
+    <div class="tablewrap desk">
+      <table>
+        <thead><tr><th data-i18n="colClient">Client</th><th data-i18n="colProperty">Property</th><th data-i18n="colSource">Source</th><th data-i18n="colStage">Stage</th><th data-i18n="colFollow">Next follow-up</th><th data-i18n="colValue">Deal value</th><th data-i18n="colCommission">Commission</th><th></th></tr></thead>
+        <tbody id="dBody"></tbody>
+      </table>
+    </div>
+    <div class="cards" id="dCards"></div>
+    <div class="empty" id="dEmpty" hidden></div>
+  </div>
+</section>
+
+<div class="footer">PropertyDesk CRM v1.2 • Data stays in this browser • No data is sent to a server</div>
+</div>
+
+<!-- PROPERTY DIALOG -->
+<dialog id="propDlg">
+  <form id="propForm" novalidate>
+    <div class="dlg-head"><strong id="propDlgTitle"></strong><button class="btn small" type="button" data-close="propDlg" data-i18n="close">Close</button></div>
+    <div class="dlg-body form">
+      <div class="full"><label for="pTitle" data-i18n="colTitle">Title</label><input id="pTitle" maxlength="120"><div class="err" data-err="pTitle"></div></div>
+      <div><label for="pCatIn" data-i18n="colCat">Category</label><select id="pCatIn"></select></div>
+      <div><label for="pPurp" data-i18n="colPurpose">Purpose</label><select id="pPurp"><option value="sale" data-i18n="forSale">For sale</option><option value="rent" data-i18n="forRent">For rent</option></select></div>
+      <div class="full"><label for="pLoc" data-i18n="colLocation">Location (society, sector, block, road)</label><input id="pLoc" maxlength="160"><div class="err" data-err="pLoc"></div></div>
+
+      <div class="sect" data-i18n="secArea">Area</div>
+      <div><label for="pArea" data-i18n="areaVal">Area size</label><input id="pArea" type="number" min="0" step="any"><div class="err" data-err="pArea"></div></div>
+      <div><label for="pUnit" data-i18n="areaUnit">Unit</label><select id="pUnit"></select></div>
+      <div class="full conv" id="areaConv"></div>
+
+      <div class="sect" data-i18n="secLand">Plot and land details</div>
+      <div data-cats="plot,agri"><label for="pCorner" data-i18n="corner">Corner or middle</label><select id="pCorner"><option value="no" data-i18n="middle">Middle</option><option value="yes" data-i18n="corner2">Corner</option></select></div>
+      <div data-cats="plot,agri"><label for="pFacing" data-i18n="facing">Facing</label><select id="pFacing"></select></div>
+      <div data-cats="plot,agri,shop"><label for="pRoad" data-i18n="roadWidth">Road width (feet)</label><input id="pRoad" type="number" min="0" step="any"><div class="err" data-err="pRoad"></div></div>
+      <div data-cats="agri"><label for="pWater" data-i18n="water">Water source</label><select id="pWater"></select></div>
+
+      <div class="sect" data-i18n="secBuild">Building details</div>
+      <div data-cats="house,flat,shop"><label for="pBed" data-i18n="bedrooms">Bedrooms</label><input id="pBed" type="number" min="0" step="1"><div class="err" data-err="pBed"></div></div>
+      <div data-cats="house,flat,shop"><label for="pBath" data-i18n="bathrooms">Bathrooms</label><input id="pBath" type="number" min="0" step="1"></div>
+      <div data-cats="house,shop"><label for="pFloors" data-i18n="floors">Floors or storeys</label><input id="pFloors" type="number" min="0" step="1"></div>
+      <div data-cats="flat"><label for="pFloorNo" data-i18n="floorNo">Floor number</label><input id="pFloorNo" type="number" min="0" step="1"></div>
+      <div data-cats="shop"><label for="pFront" data-i18n="frontage">Shop frontage (feet)</label><input id="pFront" type="number" min="0" step="any"></div>
+      <div data-cats="house,flat,shop"><label for="pBuilt" data-i18n="builtArea">Covered or built area</label><input id="pBuilt" type="number" min="0" step="any"></div>
+      <div data-cats="house,flat,shop"><label for="pBuiltUnit" data-i18n="areaUnit">Unit</label><select id="pBuiltUnit"></select></div>
+      <div data-cats="house,flat,shop"><label for="pFurn" data-i18n="furnished">Furnishing</label><select id="pFurn"><option value="no" data-i18n="unfurn">Unfurnished</option><option value="semi" data-i18n="semi">Semi-furnished</option><option value="yes" data-i18n="furn">Fully furnished</option></select></div>
+      <div data-cats="house,flat,shop"><label for="pPark" data-i18n="parking">Parking spaces</label><input id="pPark" type="number" min="0" step="1"></div>
+
+      <div class="sect" data-i18n="secPrice">Price and status</div>
+      <div id="priceLbl"><label for="pPrice" data-i18n="colPrice">Price</label></div>
+      <div><input id="pPrice" type="number" min="0" step="any"><div class="err" data-err="pPrice"></div></div>
+      <div><label for="pStatus" data-i18n="colStatus">Status</label><select id="pStatus"><option value="available" data-i18n="stAvail">Available</option><option value="booked" data-i18n="stBooked">Booked</option><option value="sold" data-i18n="stSold">Sold or rented</option></select></div>
+      <div><label for="pDocs" data-i18n="docs">Documents</label><select id="pDocs"></select></div>
+      <div data-purpose="rent"><label for="pDeposit" data-i18n="deposit">Security deposit</label><input id="pDeposit" type="number" min="0" step="any"><div class="err" data-err="pDeposit"></div></div>
+      <div data-purpose="rent"><label for="pAdvance" data-i18n="advance">Advance rent</label><input id="pAdvance" type="number" min="0" step="any"></div>
+      <div data-purpose="rent"><label for="pDue" data-i18n="dueDay">Rent due day of month</label><input id="pDue" type="number" min="1" max="31" step="1"><div class="err" data-err="pDue"></div></div>
+      <div data-purpose="rent"><label for="pLStart" data-i18n="leaseStart">Lease start</label><input id="pLStart" type="date"></div>
+      <div data-purpose="rent"><label for="pLEnd" data-i18n="leaseEnd">Lease end</label><input id="pLEnd" type="date"><div class="err" data-err="pLEnd"></div></div>
+      <div data-purpose="rent"><label for="pTenant" data-i18n="tenant">Tenant name</label><input id="pTenant" maxlength="80"></div>
+      <div data-purpose="rent"><label for="pTPhone" data-i18n="tenantPhone">Tenant phone</label><input id="pTPhone" maxlength="25" inputmode="tel"><div class="err" data-err="pTPhone"></div></div>
+
+      <div class="sect" data-i18n="secOwner">Owner and notes</div>
+      <div><label for="pOwner" data-i18n="owner">Owner name</label><input id="pOwner" maxlength="80"></div>
+      <div><label for="pPhone" data-i18n="phone">Owner phone (with country code)</label><input id="pPhone" maxlength="25" inputmode="tel" placeholder="+92 300 0000000"><div class="err" data-err="pPhone"></div></div>
+      <div class="full"><label for="pNote" data-i18n="notes">Notes</label><textarea id="pNote" maxlength="500"></textarea></div>
+    </div>
+    <div class="dlg-foot"><button class="btn" type="button" data-close="propDlg" data-i18n="cancel">Cancel</button><button class="btn primary" id="savePropBtn" type="button" data-i18n="save">Save</button></div>
+  </form>
+</dialog>
+
+<!-- DEAL DIALOG -->
+<dialog id="dealDlg">
+  <form id="dealForm" novalidate>
+    <div class="dlg-head"><strong id="dealDlgTitle"></strong><button class="btn small" type="button" data-close="dealDlg" data-i18n="close">Close</button></div>
+    <div class="dlg-body">
+      <div class="form">
+        <div><label for="dName" data-i18n="colClient">Client name</label><input id="dName" maxlength="80"><div class="err" data-err="dName"></div></div>
+        <div><label for="dPhone" data-i18n="phone">Phone (with country code)</label><input id="dPhone" maxlength="25" inputmode="tel" placeholder="+92 311 0000000"><div class="err" data-err="dPhone"></div><div class="warnbox" id="dupWarn"></div></div>
+        <div class="full"><label for="dProp" data-i18n="colProperty">Property of interest</label><select id="dProp"></select></div>
+        <div><label for="dSrc" data-i18n="colSource">Lead source</label><select id="dSrc"></select></div>
+        <div><label for="dCamp" data-i18n="campLink">Post or ad link (optional)</label><input id="dCamp" maxlength="300" placeholder="https://"><div class="err" data-err="dCamp"></div></div>
+        <div><label for="dStg" data-i18n="colStage">Stage</label><select id="dStg"></select></div>
+        <div><label for="dLost" data-i18n="lostReason">Reason if lost</label><select id="dLost"></select><div class="err" data-err="dLost"></div></div>
+        <div><label for="dFollow" data-i18n="colFollow">Next follow-up date</label><input id="dFollow" type="date"></div>
+        <div><label for="dValue" data-i18n="colValue">Deal value</label><input id="dValue" type="number" min="0" step="any"><div class="err" data-err="dValue"></div></div>
+        <div><label for="dPct" data-i18n="commPct">Commission (%)</label><input id="dPct" type="number" min="0" max="20" step="0.1"><div class="err" data-err="dPct"></div></div>
+        <div class="full"><label for="dNote" data-i18n="notes">Notes</label><textarea id="dNote" maxlength="500"></textarea></div>
+      </div>
+      <div class="act">
+        <strong data-i18n="activityTitle">Activity log</strong>
+        <div id="actList"></div>
+        <div class="form" style="margin-top:8px">
+          <div><label for="actKind" data-i18n="actKind">Type</label><select id="actKind"><option value="call" data-i18n="kCall">Call</option><option value="whatsapp" data-i18n="kWa">WhatsApp</option><option value="visit" data-i18n="kVisit">Site visit</option><option value="note" data-i18n="kNote">Note</option></select></div>
+          <div><label for="actText" data-i18n="actText">What happened</label><input id="actText" maxlength="200"></div>
+          <div class="full"><button class="btn" id="addActBtn" type="button" data-i18n="addAct">Add to log</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="dlg-foot"><button class="btn" type="button" data-close="dealDlg" data-i18n="cancel">Cancel</button><button class="btn primary" id="saveDealBtn" type="button" data-i18n="save">Save</button></div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ================= Storage ================= */
+const KEY='pdcrm_v1';
+let db={properties:[],deals:[],settings:{currency:'PKR'}};
+function load(){
+  try{
+    const d=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(d&&Array.isArray(d.properties)&&Array.isArray(d.deals)){
+      db={properties:d.properties,deals:d.deals,settings:Object.assign({currency:'PKR'},d.settings||{})};
+    }
+  }catch(e){}
+  // Migrate data saved by earlier versions (they used "kind" instead of "category").
+  db.properties.forEach(p=>{
+    if(!p.category)p.category=p.kind||'plot';
+    if(!p.purpose)p.purpose='sale';
+    if(!p.status)p.status='available';
+    if(!p.docs)p.docs='none';
+    if(!p.areaUnit)p.areaUnit='marla';
+    if(p.areaValue===undefined)p.areaValue='';
+  });
+  db.deals.forEach(d=>{
+    if(!Array.isArray(d.activity))d.activity=[];
+    if(!d.created)d.created=d.updated||todayStr();
+  });
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){toast(t('storeErr'),true);return false}}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+/* ================= Language ================= */
+const STAGES=['new','contacted','viewing','negotiation','booked','closed','lost'];
+const SOURCES=['fb_post','ig_post','fb_ad','ig_ad','wa_status','website','referral','walkin','other'];
+const LOST_REASONS=['price','location','financing','chose_other','no_response','changed_mind'];
+const CATS=['plot','house','flat','shop','agri'];
+const UNITS=['sqft','sqyd','marla','kanal','acre','sqm'];
+const UNIT_SQFT={sqft:1,sqyd:9,marla:272.25,kanal:5445,acre:43560,sqm:10.7639};
+const CURRENCIES=['PKR','USD','EUR','GBP','SAR','AED','INR','CAD','AUD'];
+const I18N={
+en:{backMenu:'← Back to menu',eyebrow:'Real estate CRM',appTitle:'PropertyDesk CRM',appSub:'Listings, leads, deals, follow-ups and commission in one place. Your data is saved in this browser only.',
+navDash:'Dashboard',navProps:'Properties',navDeals:'Leads & Deals',navBackup:'Backup (JSON)',pipelineTitle:'Deals by stage',sourceTitle:'Where leads come from',sourceHint:'Record the source on each lead. Post and ad links help you see which content brings buyers.',followTitle:'Follow-ups due (next 7 days)',recentTitle:'Recently updated deals',loadSample:'Load sample data',
+clearSample:'Clear sample data',clearAll:'Clear all data',clearSampleDone:'Sample data removed. Your own records were kept.',clearSampleNone:'There is no sample data to clear.',clearAllDone:'All data cleared.',
+sampleSure:'Click again to replace your data with sample data',sampleDone:'Sample data loaded. Explore every section.',
+searchProp:'Search location, title, owner',searchDeal:'Search client, phone, property',allPurpose:'All purposes',forSale:'For sale',forRent:'For rent',allCats:'All categories',
+catPlot:'Plot',catHouse:'House',catFlat:'Flat',catShop:'Shop or office',catAgri:'Farm or agricultural land',
+addProp:'+ Add property',colTitle:'Title',colCat:'Category',colArea:'Area',colLocation:'Location',colPurpose:'Purpose',colPrice:'Price',colStatus:'Status',colOwner:'Owner',noProps:'No properties yet. Add one or load sample data.',
+addDeal:'+ Add lead',colClient:'Client',colProperty:'Property',colSource:'Source',colStage:'Stage',colFollow:'Next follow-up',colValue:'Deal value',colCommission:'Commission',noDeals:'No leads yet. Add one to start your pipeline.',
+close:'Close',cancel:'Cancel',save:'Save',phone:'Phone',owner:'Owner name',notes:'Notes',commPct:'Commission (%)',
+stAvail:'Available',stBooked:'Booked',stSold:'Sold or rented',edit:'Edit',del:'Delete',sure:'Confirm?',log:'Log',call:'Call',wa:'WhatsApp',exportCsv:'Export CSV',
+kpiListings:'Listings',kpiAvail:'Available',kpiOpen:'Open leads',kpiComm:'Expected commission (open deals)',kpiClosedMonth:'Commission closed this month',kpiLeadsMonth:'New leads this month',kpiFollow:'Follow-ups this week',kpiRent:'Monthly rent income (rented)',
+st_new:'New lead',st_contacted:'Contacted',st_viewing:'Site visit',st_negotiation:'Negotiation',st_booked:'Booked',st_closed:'Closed',st_lost:'Lost',
+src_fb_post:'Facebook post',src_ig_post:'Instagram post',src_fb_ad:'Facebook ad',src_ig_ad:'Instagram ad',src_wa_status:'WhatsApp status',src_website:'Website',src_referral:'Referral',src_walkin:'Walk-in',src_other:'Other',
+lost_price:'Price too high',lost_location:'Location',lost_financing:'Financing not approved',lost_chose_other:'Chose another property',lost_no_response:'No response',lost_changed_mind:'Changed mind',
+allStages:'All stages',allSources:'All sources',chooseProp:'No property',campLink:'Post or ad link (optional)',lostReason:'Reason if lost',reqLostReason:'Choose a reason for losing this lead.',badUrl:'Enter a full link starting with https://',
+secArea:'Area',secLand:'Plot and land details',secBuild:'Building details',secPrice:'Price, status and documents',secOwner:'Owner and notes',
+areaVal:'Area size',areaUnit:'Unit',areaConv:'Equals',corner:'Position',middle:'Middle',corner2:'Corner',facing:'Facing',roadWidth:'Road or street width (feet)',water:'Water source',
+bedrooms:'Bedrooms',bathrooms:'Bathrooms',floors:'Floors or storeys',floorNo:'Floor number',frontage:'Shop frontage (feet)',builtArea:'Covered or built area',furnished:'Furnishing',unfurn:'Unfurnished',semi:'Semi-furnished',furn:'Fully furnished',parking:'Parking spaces',
+docs:'Documents',deposit:'Security deposit',advance:'Advance rent',dueDay:'Rent due day of month',leaseStart:'Lease start',leaseEnd:'Lease end',tenant:'Tenant name',tenantPhone:'Tenant phone',
+priceSale:'Sale price',priceRent:'Monthly rent',perUnit:'Per',areaOnly:'Area',
+docNone:'Not checked',docRegistry:'Registry or ownership papers',docFard:'Fard or ownership record',docPoa:'Power of attorney',docMixed:'Partly checked',
+facN:'North',facS:'South',facE:'East',facW:'West',facNE:'North-east',facNW:'North-west',facSE:'South-east',facSW:'South-west',
+waterCanal:'Canal',waterTube:'Tube well',waterNone:'None',waterOther:'Other',
+actKind:'Type',actText:'What happened',addAct:'Add to log',kCall:'Call',kWa:'WhatsApp',kVisit:'Site visit',kNote:'Note',noAct:'No activity yet.',reqAct:'Write a short note first.',activityTitle:'Activity log',
+empty:'Nothing here yet.',saved:'Saved.',deleted:'Deleted.',backup:'Backup downloaded.',exported:'CSV downloaded.',
+reqName:'Enter the name.',reqTitle:'Enter a title.',reqLoc:'Enter a location.',badNum:'Enter a valid number, zero or more.',badPhone:'Use digits, spaces, + or - only.',badPct:'Commission must be between 0 and 20.',badDue:'Enter a day between 1 and 31.',badLease:'Lease end must be after lease start.',reqArea:'Enter the area size.',badBed:'Enter a whole number.',
+noMatch:'No matching records.',storeErr:'Could not save. Browser storage may be unavailable.',followOverdue:'Overdue',followToday:'Today',
+dupWarn:'This number is already used for another lead:',curLbl:'Currency',intlHint:'Use the full number with country code, for example +92 300 0000000.',
+rentIncome:'Rent per month',sqftLbl:'sq ft',sqydLbl:'sq yd',marlaLbl:'marla',kanalLbl:'kanal',acreLbl:'acre',sqmLbl:'sq m',
+u_sqft:'Square feet',u_sqyd:'Square yards',u_marla:'Marla',u_kanal:'Kanal',u_acre:'Acre',u_sqm:'Square metres',noSample:'',dupConfirm:'Save anyway'},
+ur:{backMenu:'← مینو پر واپس',eyebrow:'رئیل اسٹیٹ سی آر ایم',appTitle:'پراپرٹی ڈیسک سی آر ایم',appSub:'پراپرٹیز، لیڈز، ڈیلز، فالو اپ اور کمیشن ایک جگہ۔ آپ کا ڈیٹا صرف اس براؤزر میں محفوظ ہوتا ہے۔',
+navDash:'ڈیش بورڈ',navProps:'پراپرٹیز',navDeals:'لیڈز اور ڈیلز',navBackup:'بیک اپ (JSON)',pipelineTitle:'مراحل کے مطابق ڈیلز',sourceTitle:'لیڈز کہاں سے آ رہی ہیں',sourceHint:'ہر لیڈ کا ماخذ درج کریں۔ پوسٹ اور اشتہار کے لنک بتاتے ہیں کہ کون سا مواد خریدار لا رہا ہے۔',followTitle:'آنے والے فالو اپ (اگلے 7 دن)',recentTitle:'حال ہی میں اپڈیٹ ہونے والی ڈیلز',loadSample:'نمونہ ڈیٹا لوڈ کریں',
+clearSample:'نمونہ ڈیٹا صاف کریں',clearAll:'تمام ڈیٹا صاف کریں',clearSampleDone:'نمونہ ڈیٹا ہٹا دیا گیا۔ آپ کا اپنا ریکارڈ محفوظ ہے۔',clearSampleNone:'صاف کرنے کے لیے کوئی نمونہ ڈیٹا نہیں۔',clearAllDone:'تمام ڈیٹا صاف ہو گیا۔',
+sampleSure:'اپنا ڈیٹا نمونہ ڈیٹا سے بدلنے کے لیے دوبارہ دبائیں',sampleDone:'نمونہ ڈیٹا لوڈ ہو گیا۔ ہر حصہ دیکھیں۔',
+searchProp:'مقام، عنوان یا مالک تلاش کریں',searchDeal:'کلائنٹ، فون یا پراپرٹی تلاش کریں',allPurpose:'تمام مقاصد',forSale:'فروخت کے لیے',forRent:'کرایہ کے لیے',allCats:'تمام اقسام',
+catPlot:'پلاٹ',catHouse:'گھر',catFlat:'فلیٹ',catShop:'دکان یا دفتر',catAgri:'فارم یا زرعی زمین',
+addProp:'+ پراپرٹی شامل کریں',colTitle:'عنوان',colCat:'قسم',colArea:'رقبہ',colLocation:'مقام',colPurpose:'مقصد',colPrice:'قیمت',colStatus:'حالت',colOwner:'مالک',noProps:'ابھی کوئی پراپرٹی نہیں۔ ایک شامل کریں یا نمونہ ڈیٹا لوڈ کریں۔',
+addDeal:'+ لیڈ شامل کریں',colClient:'کلائنٹ',colProperty:'پراپرٹی',colSource:'ماخذ',colStage:'مرحلہ',colFollow:'اگلا فالو اپ',colValue:'ڈیل کی رقم',colCommission:'کمیشن',noDeals:'ابھی کوئی لیڈ نہیں۔ اپنی پائپ لائن شروع کرنے کے لیے ایک شامل کریں۔',
+close:'بند کریں',cancel:'منسوخ',save:'محفوظ کریں',phone:'فون نمبر',owner:'مالک کا نام',notes:'نوٹس',commPct:'کمیشن (%)',
+stAvail:'دستیاب',stBooked:'بک ہو چکی',stSold:'فروخت یا کرایہ ہو چکی',edit:'تدوین',del:'حذف',sure:'تصدیق کریں؟',log:'ریکارڈ',call:'کال',wa:'واٹس ایپ',exportCsv:'CSV برآمد کریں',
+kpiListings:'لسٹنگز',kpiAvail:'دستیاب',kpiOpen:'کھلی لیڈز',kpiComm:'متوقع کمیشن (کھلی ڈیلز)',kpiClosedMonth:'اس ماہ بند ہونے والا کمیشن',kpiLeadsMonth:'اس ماہ نئی لیڈز',kpiFollow:'اس ہفتے کے فالو اپ',kpiRent:'ماہانہ کرایہ (کرائے پر)',
+st_new:'نئی لیڈ',st_contacted:'رابطہ ہو چکا',st_viewing:'سائٹ وزٹ',st_negotiation:'بات چیت',st_booked:'بک',st_closed:'مکمل',st_lost:'ہاتھ سے نکل گئی',
+src_fb_post:'فیس بک پوسٹ',src_ig_post:'انسٹاگرام پوسٹ',src_fb_ad:'فیس بک اشتہار',src_ig_ad:'انسٹاگرام اشتہار',src_wa_status:'واٹس ایپ اسٹیٹس',src_website:'ویب سائٹ',src_referral:'حوالہ',src_walkin:'دفتر آنے والا',src_other:'دیگر',
+lost_price:'قیمت زیادہ ہے',lost_location:'مقام',lost_financing:'قرض منظور نہیں ہوا',lost_chose_other:'کوئی اور پراپرٹی لی',lost_no_response:'جواب نہیں ملا',lost_changed_mind:'ارادہ بدل گیا',
+allStages:'تمام مراحل',allSources:'تمام ماخذ',chooseProp:'کوئی پراپرٹی نہیں',campLink:'پوسٹ یا اشتہار کا لنک (اختیاری)',lostReason:'ہاتھ سے نکلنے کی وجہ',reqLostReason:'اس لیڈ کے ہاتھ سے نکلنے کی وجہ چنیں۔',badUrl:'مکمل لنک لکھیں جو https:// سے شروع ہو',
+secArea:'رقبہ',secLand:'پلاٹ اور زمین کی تفصیل',secBuild:'عمارت کی تفصیل',secPrice:'قیمت، حالت اور کاغذات',secOwner:'مالک اور نوٹس',
+areaVal:'رقبہ',areaUnit:'اکائی',areaConv:'برابر ہے',corner:'جگہ',middle:'درمیانی',corner2:'کونے کا',facing:'رخ',roadWidth:'سڑک کی چوڑائی (فٹ)',water:'پانی کا ذریعہ',
+bedrooms:'بیڈ رومز',bathrooms:'باتھ رومز',floors:'منزلیں',floorNo:'منزل نمبر',frontage:'دکان کا سامنے کا حصہ (فٹ)',builtArea:'تعمیر شدہ رقبہ',furnished:'فرنشنگ',unfurn:'بغیر فرنیچر',semi:'جزوی فرنیچر',furn:'مکمل فرنیچر',parking:'پارکنگ کی جگہیں',
+docs:'کاغذات',deposit:'سکیورٹی ڈپازٹ',advance:'ایڈوانس کرایہ',dueDay:'ہر ماہ کرایہ کی تاریخ',leaseStart:'معاہدہ شروع',leaseEnd:'معاہدہ ختم',tenant:'کرایہ دار کا نام',tenantPhone:'کرایہ دار کا فون',
+priceSale:'فروخت کی قیمت',priceRent:'ماہانہ کرایہ',perUnit:'فی',areaOnly:'رقبہ',
+docNone:'چیک نہیں ہوئے',docRegistry:'رجسٹری یا ملکیتی کاغذات',docFard:'فرد یا ملکیتی ریکارڈ',docPoa:'پاور آف اٹارنی',docMixed:'جزوی طور پر چیک',
+facN:'شمال',facS:'جنوب',facE:'مشرق',facW:'مغرب',facNE:'شمال مشرق',facNW:'شمال مغرب',facSE:'جنوب مشرق',facSW:'جنوب مغرب',
+waterCanal:'نہر',waterTube:'ٹیوب ویل',waterNone:'کوئی نہیں',waterOther:'دیگر',
+actKind:'قسم',actText:'کیا ہوا',addAct:'ریکارڈ میں شامل کریں',kCall:'کال',kWa:'واٹس ایپ',kVisit:'سائٹ وزٹ',kNote:'نوٹ',noAct:'ابھی کوئی سرگرمی نہیں۔',reqAct:'پہلے مختصر نوٹ لکھیں۔',activityTitle:'سرگرمی کا ریکارڈ',
+empty:'یہاں ابھی کچھ نہیں۔',saved:'محفوظ ہو گیا۔',deleted:'حذف ہو گیا۔',backup:'بیک اپ ڈاؤن لوڈ ہو گیا۔',exported:'CSV ڈاؤن لوڈ ہو گئی۔',
+reqName:'نام لکھیں۔',reqTitle:'عنوان لکھیں۔',reqLoc:'مقام لکھیں۔',badNum:'درست عدد لکھیں، صفر یا اس سے زیادہ۔',badPhone:'صرف ہندسے، خالی جگہ، + یا - استعمال کریں۔',badPct:'کمیشن 0 سے 20 کے درمیان ہونا چاہیے۔',badDue:'1 سے 31 کے درمیان دن لکھیں۔',badLease:'معاہدہ ختم ہونے کی تاریخ شروع کی تاریخ کے بعد ہونی چاہیے۔',reqArea:'رقبہ لکھیں۔',badBed:'پورا عدد لکھیں۔',
+noMatch:'کوئی ملتا جلتا ریکارڈ نہیں۔',storeErr:'محفوظ نہیں ہو سکا۔ براؤزر کی اسٹوریج دستیاب نہیں ہو سکتی۔',followOverdue:'تاخیر',followToday:'آج',
+dupWarn:'یہ نمبر پہلے سے کسی اور لیڈ کے لیے درج ہے:',curLbl:'کرنسی',intlHint:'ملک کے کوڈ کے ساتھ پورا نمبر لکھیں، جیسے +92 300 0000000۔',
+rentIncome:'ماہانہ کرایہ',sqftLbl:'مربع فٹ',sqydLbl:'مربع گز',marlaLbl:'مرلہ',kanalLbl:'کنال',acreLbl:'ایکڑ',sqmLbl:'مربع میٹر',
+u_sqft:'مربع فٹ',u_sqyd:'مربع گز',u_marla:'مرلہ',u_kanal:'کنال',u_acre:'ایکڑ',u_sqm:'مربع میٹر',dupConfirm:'پھر بھی محفوظ کریں'}
+};
+let lang='en';
+const t=k=>(I18N[lang][k]??I18N.en[k]??k);
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.documentElement.dir=lang==='ur'?'rtl':'ltr';
+  document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n)});
+  document.querySelectorAll('[data-i18n-ph]').forEach(el=>{el.placeholder=t(el.dataset.i18nPh)});
+  document.getElementById('langBtn').textContent=lang==='ur'?'English':'اردو';
+  paintTheme();
+  fillSelects();
+  updateFormFields();
+  renderAll();
+}
+function toggleLang(){lang=lang==='en'?'ur':'en';try{localStorage.setItem('pdcrm_lang',lang)}catch(e){}applyLang()}
+
+/* ================= Theme ================= */
+function currentTheme(){const s=document.documentElement.getAttribute('data-theme');if(s)return s;return window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}
+function paintTheme(){document.getElementById('themeBtn').textContent=currentTheme()==='dark'?(lang==='ur'?'دن کا موڈ':'Day mode'):(lang==='ur'?'رات کا موڈ':'Night mode')}
+document.getElementById('themeBtn').addEventListener('click',()=>{const n=currentTheme()==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);try{localStorage.setItem('app_theme',n)}catch(e){}paintTheme()});
+
+/* ================= Helpers ================= */
+let toastTimer;
+function toast(msg,err=false){const el=document.getElementById('toast');el.textContent=msg;el.className='toast show'+(err?' err':'');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.className='toast',2800)}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=(n,d=0)=>{try{return new Intl.NumberFormat(lang==='ur'?'ur-PK':undefined,{maximumFractionDigits:d}).format(n)}catch{return String(Math.round(n))}};
+function money(n){
+  try{return new Intl.NumberFormat(lang==='ur'?'ur-PK':undefined,{style:'currency',currency:db.settings.currency,maximumFractionDigits:0}).format(Number(n)||0)}
+  catch{return db.settings.currency+' '+Math.round(Number(n)||0)}
+}
+const fmtDate=d=>{if(!d)return'—';try{return new Date(d+'T00:00:00').toLocaleDateString(lang==='ur'?'ur-PK':undefined,{day:'numeric',month:'short',year:'numeric'})}catch{return d}};
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const todayStr=()=>ymd(new Date());
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
+const monthPrefix=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)};
+const PHONE_RE=/^\+?[0-9\s()\-]{0,25}$/;
+const digitsOnly=s=>String(s||'').replace(/\D/g,'');
+const commissionOf=d=>(Number(d.value)||0)*(Number(d.pct)||0)/100;
+const propById=id=>db.properties.find(p=>p.id===id);
+const catLabel=c=>{const k=String(c||'plot');return t('cat'+k.charAt(0).toUpperCase()+k.slice(1))};
+const unitLabel=u=>t('u_'+u);
+const unitShort=u=>t(u==='sqft'?'sqftLbl':u==='sqyd'?'sqydLbl':u==='marla'?'marlaLbl':u==='kanal'?'kanalLbl':u==='acre'?'acreLbl':'sqmLbl');
+const purpLabel=p=>p==='rent'?t('forRent'):t('forSale');
+const statusLabel=s=>({available:t('stAvail'),booked:t('stBooked'),sold:t('stSold')})[s]||s;
+const srcLabel=s=>t('src_'+s);
+const docLabel=d=>({none:t('docNone'),registry:t('docRegistry'),fard:t('docFard'),poa:t('docPoa'),mixed:t('docMixed')})[d]||t('docNone');
+function toSqft(p){return (Number(p.areaValue)||0)*(UNIT_SQFT[p.areaUnit]||1)}
+function areaText(p){
+  const sq=toSqft(p);
+  if(!p.areaValue)return'—';
+  return `${nf(Number(p.areaValue),2)} ${unitShort(p.areaUnit)} <small class="conv">(${nf(sq)} ${t('sqftLbl')})</small>`;
+}
+function perMarla(p){
+  const sq=toSqft(p);
+  if(!sq||!p.price||p.purpose!=='sale'||!['plot','agri'].includes(p.category))return'';
+  return money(Number(p.price)/(sq/UNIT_SQFT.marla))+' / '+unitShort('marla');
+}
+function waLink(phone,text){const d=digitsOnly(phone);return d?'https://wa.me/'+d+(text?'?text='+encodeURIComponent(text):''):''}
+function telLink(phone){const d=String(phone||'').replace(/[^\d+]/g,'');return d?'tel:'+d:''}
+function contactButtons(phone){
+  if(!digitsOnly(phone))return '';
+  return `<a class="btn small wa" href="${esc(waLink(phone,''))}" target="_blank" rel="noopener">${t('wa')}</a> <a class="btn small" href="${esc(telLink(phone))}">${t('call')}</a>`;
+}
+/* Two-step confirmation: first press asks, second press within 3 seconds acts. No browser dialogs. */
+const armed=new Map();
+function twoStep(btn,action){
+  const key=btn.dataset.armKey||btn.outerHTML.slice(0,80);
+  if(armed.has(key)){clearTimeout(armed.get(key).timer);armed.delete(key);action();return}
+  const original=btn.innerHTML;
+  btn.innerHTML=t('sure');btn.classList.add('danger');
+  const timer=setTimeout(()=>{btn.innerHTML=original;btn.classList.remove('danger');armed.delete(key)},3000);
+  armed.set(key,{timer});
+}
+
+/* ================= Navigation ================= */
+function showView(name){
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+name));
+  document.querySelectorAll('.nav button[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===name));
+  renderAll();
+}
+document.querySelectorAll('.nav button[data-view]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+
+/* ================= Property and deal status linking ================= */
+function syncProperty(deal){
+  const p=propById(deal.propId);
+  if(!p)return;
+  if(deal.stage==='booked'&&p.status==='available')p.status='booked';
+  if(deal.stage==='closed')p.status='sold';
+  if(deal.stage==='lost'&&p.status==='booked'){
+    const stillBooked=db.deals.some(d=>d.id!==deal.id&&d.propId===p.id&&d.stage==='booked');
+    if(!stillBooked)p.status='available';
+  }
+}
+
+/* ================= Dashboard ================= */
+function renderDashboard(){
+  const open=db.deals.filter(d=>d.stage!=='closed'&&d.stage!=='lost');
+  const avail=db.properties.filter(p=>p.status==='available').length;
+  const expComm=open.reduce((s,d)=>s+commissionOf(d),0);
+  const mp=monthPrefix();
+  const closedMonth=db.deals.filter(d=>d.stage==='closed'&&(d.updated||'').startsWith(mp)).reduce((s,d)=>s+commissionOf(d),0);
+  const leadsMonth=db.deals.filter(d=>(d.created||'').startsWith(mp)).length;
+  const today=todayStr(),week=addDays(7);
+  const weekFollow=db.deals.filter(d=>d.follow&&d.follow>=today&&d.follow<=week&&d.stage!=='closed'&&d.stage!=='lost').length;
+  const rentIncome=db.properties.filter(p=>p.purpose==='rent'&&p.status==='sold').reduce((s,p)=>s+(Number(p.rent)||0),0);
+  document.getElementById('kpis').innerHTML=[
+    [t('kpiListings'),db.properties.length,'blue'],
+    [t('kpiAvail'),avail,'teal'],
+    [t('kpiOpen'),open.length,'gold'],
+    [t('kpiLeadsMonth'),leadsMonth,'blue'],
+    [t('kpiComm'),money(expComm),'teal'],
+    [t('kpiClosedMonth'),money(closedMonth),'teal'],
+    [t('kpiRent'),money(rentIncome),'teal'],
+    [t('kpiFollow'),weekFollow,'blue']
+  ].map(([l,v,c])=>`<div class="kpi"><small>${esc(l)}</small><strong class="${c}">${esc(v)}</strong></div>`).join('');
+
+  const maxS=Math.max(1,...STAGES.map(s=>db.deals.filter(d=>d.stage===s).length));
+  document.getElementById('stageBars').innerHTML=STAGES.map(s=>{
+    const n=db.deals.filter(d=>d.stage===s).length;
+    return `<div class="bar"><span>${esc(t('st_'+s))}</span><div class="track"><div class="fill" style="width:${(n/maxS*100).toFixed(0)}%"></div></div><span>${n}</span></div>`;
+  }).join('');
+
+  const srcRows=SOURCES.map(s=>({s,n:db.deals.filter(d=>d.source===s).length})).filter(r=>r.n>0).sort((a,b)=>b.n-a.n);
+  const maxSrc=Math.max(1,...srcRows.map(r=>r.n));
+  document.getElementById('sourceBars').innerHTML=srcRows.length?srcRows.map(r=>`<div class="bar"><span>${esc(srcLabel(r.s))}</span><div class="track"><div class="fill" style="width:${(r.n/maxSrc*100).toFixed(0)}%"></div></div><span>${r.n}</span></div>`).join(''):`<div class="empty">${t('empty')}</div>`;
+
+  const due=db.deals.filter(d=>d.follow&&d.follow<=week&&d.stage!=='closed'&&d.stage!=='lost').sort((a,b)=>a.follow.localeCompare(b.follow));
+  document.getElementById('followList').innerHTML=due.length?due.map(d=>{
+    const tag=d.follow<today?`<span class="pill bad">${t('followOverdue')}</span>`:(d.follow===today?`<span class="pill warn">${t('followToday')}</span>`:'');
+    return `<div class="item"><span><strong>${esc(d.client)}</strong><br><small>${esc(t('st_'+d.stage))}</small></span><span>${tag} ${fmtDate(d.follow)}<br>${contactButtons(d.phone)}</span></div>`;
+  }).join(''):`<div class="empty">${t('empty')}</div>`;
+
+  const recent=[...db.deals].sort((a,b)=>(b.updated||'').localeCompare(a.updated||'')).slice(0,5);
+  document.getElementById('recentList').innerHTML=recent.length?recent.map(d=>{
+    const p=propById(d.propId);
+    return `<div class="item"><span><strong>${esc(d.client)}</strong> <small>${p?esc(p.title):''}</small></span><span class="pill">${esc(t('st_'+d.stage))}</span></div>`;
+  }).join(''):`<div class="empty">${t('empty')}</div>`;
+}
+
+/* ================= Properties ================= */
+function filteredProps(){
+  const q=document.getElementById('pSearch').value.trim().toLowerCase();
+  const pu=document.getElementById('pPurpose').value,ca=document.getElementById('pCat').value;
+  return db.properties.filter(p=>{
+    if(pu!=='all'&&p.purpose!==pu)return false;
+    if(ca!=='all'&&p.category!==ca)return false;
+    if(q&&![p.title,p.location,p.owner].join(' ').toLowerCase().includes(q))return false;
+    return true;
+  });
+}
+function propDetails(p){
+  const bits=[];
+  if(['plot','agri'].includes(p.category)){
+    if(p.corner==='yes')bits.push(t('corner2'));
+    if(p.facing)bits.push(t('fac'+p.facing));
+    if(p.roadWidth)bits.push(`${nf(p.roadWidth)} ${t('sqftLbl').replace('مربع فٹ','فٹ').replace('sq ft','ft')} ${t('roadWidth').includes('فٹ')?'':''}`.trim());
+    if(p.category==='agri'&&p.water)bits.push(t('water'+p.water.charAt(0).toUpperCase()+p.water.slice(1)));
+  }
+  if(['house','flat','shop'].includes(p.category)){
+    if(p.bedrooms!==''&&p.bedrooms!=null)bits.push(`${p.bedrooms} ${t('bedrooms')}`);
+    if(p.bathrooms!==''&&p.bathrooms!=null)bits.push(`${p.bathrooms} ${t('bathrooms')}`);
+    if(p.builtArea)bits.push(`${t('builtArea')}: ${nf(Number(p.builtArea))} ${unitShort(p.builtUnit||'sqft')}`);
+    if(p.category==='flat'&&p.floorNo!==''&&p.floorNo!=null)bits.push(`${t('floorNo')} ${p.floorNo}`);
+    if(p.category==='shop'&&p.frontage)bits.push(`${t('frontage')}: ${nf(Number(p.frontage))}`);
+  }
+  if(p.purpose==='rent'){
+    if(p.deposit)bits.push(`${t('deposit')}: ${money(p.deposit)}`);
+    if(p.dueDay)bits.push(`${t('dueDay')}: ${p.dueDay}`);
+    if(p.leaseEnd)bits.push(`${t('leaseEnd')}: ${fmtDate(p.leaseEnd)}`);
+  }
+  return bits.map(b=>esc(b)).join(' · ');
+}
+function renderProperties(){
+  const rows=filteredProps();
+  document.getElementById('pBody').innerHTML=rows.map(p=>`<tr>
+    <td><strong>${esc(p.title)}</strong><br><small>${esc(p.location)}</small><br><small>${propDetails(p)}</small></td>
+    <td>${esc(catLabel(p.category))}</td>
+    <td>${areaText(p)}${perMarla(p)?`<br><small>${perMarla(p)}</small>`:''}</td>
+    <td>${esc(purpLabel(p.purpose))}${p.purpose==='rent'&&p.tenant?`<br><small>${esc(p.tenant)}</small>`:''}</td>
+    <td>${p.purpose==='rent'?money(p.rent||p.price):money(p.price)}${p.purpose==='rent'?`<br><small>${t('rentIncome')}</small>`:''}</td>
+    <td><span class="pill ${p.status==='available'?'ok':'warn'}">${esc(statusLabel(p.status))}</span><br><small>${esc(docLabel(p.docs))}</small></td>
+    <td>${esc(p.owner||'')}<br>${contactButtons(p.phone)}</td>
+    <td class="no-print"><div class="btns"><button class="btn small" data-edit-p="${p.id}">${t('edit')}</button><button class="btn small" data-del-p="${p.id}" data-arm-key="p${p.id}">${t('del')}</button></div></td>
+  </tr>`).join('');
+  document.getElementById('pCards').innerHTML=rows.map(p=>`<div class="rcard">
+    <strong>${esc(p.title)}</strong><small>${esc(p.location)} · ${esc(catLabel(p.category))} · ${esc(purpLabel(p.purpose))}</small>
+    <div>${areaText(p)} ${perMarla(p)?`· ${perMarla(p)}`:''}</div>
+    <div>${p.purpose==='rent'?money(p.rent||p.price):money(p.price)} · <span class="pill ${p.status==='available'?'ok':'warn'}">${esc(statusLabel(p.status))}</span> · ${esc(docLabel(p.docs))}</div>
+    <small>${propDetails(p)}</small>
+    <div>${esc(p.owner||'')} ${contactButtons(p.phone)}</div>
+    <div class="btns"><button class="btn small" data-edit-p="${p.id}">${t('edit')}</button><button class="btn small" data-del-p="${p.id}" data-arm-key="p${p.id}">${t('del')}</button></div>
+  </div>`).join('');
+  const empty=document.getElementById('pEmpty');
+  empty.hidden=rows.length>0;
+  empty.textContent=db.properties.length?t('noMatch'):t('noProps');
+}
+
+/* ================= Deals ================= */
+function filteredDeals(){
+  const q=document.getElementById('dSearch').value.trim().toLowerCase();
+  const st=document.getElementById('dStage').value,sr=document.getElementById('dSource').value;
+  return db.deals.filter(d=>{
+    if(st!=='all'&&d.stage!==st)return false;
+    if(sr!=='all'&&d.source!==sr)return false;
+    const p=propById(d.propId);
+    if(q&&![d.client,d.phone,p?p.title:''].join(' ').toLowerCase().includes(q))return false;
+    return true;
+  }).sort((a,b)=>(a.follow||'9999').localeCompare(b.follow||'9999'));
+}
+function stageSelect(d){return `<select data-stage="${d.id}" aria-label="${esc(t('colStage'))}">${STAGES.map(s=>`<option value="${s}" ${s===d.stage?'selected':''}>${esc(t('st_'+s))}</option>`).join('')}</select>`}
+function renderDeals(){
+  const rows=filteredDeals();
+  const overdue=d=>d.follow&&d.follow<todayStr()&&d.stage!=='closed'&&d.stage!=='lost';
+  document.getElementById('dBody').innerHTML=rows.map(d=>{
+    const p=propById(d.propId);
+    return `<tr>
+      <td><strong>${esc(d.client)}</strong><br><small>${esc(d.phone||'')}</small><br>${contactButtons(d.phone)}</td>
+      <td>${p?esc(p.title):'—'}</td>
+      <td>${d.source?esc(srcLabel(d.source)):'—'}${d.campaign?`<br><a href="${esc(d.campaign)}" target="_blank" rel="noopener" class="conv">↗ link</a>`:''}</td>
+      <td>${stageSelect(d)}${d.stage==='lost'&&d.lostReason?`<br><small>${esc(t('lost_'+d.lostReason))}</small>`:''}</td>
+      <td>${overdue(d)?`<span class="pill bad">${t('followOverdue')}</span> `:''}${fmtDate(d.follow)}</td>
+      <td>${money(d.value)}</td>
+      <td>${money(commissionOf(d))}<br><small>${Number(d.pct)||0}%</small></td>
+      <td class="no-print"><div class="btns"><button class="btn small" data-edit-d="${d.id}">${t('edit')}</button><button class="btn small" data-log-d="${d.id}">${t('log')}</button><button class="btn small" data-del-d="${d.id}" data-arm-key="d${d.id}">${t('del')}</button></div></td>
+    </tr>`;
+  }).join('');
+  document.getElementById('dCards').innerHTML=rows.map(d=>{
+    const p=propById(d.propId);
+    return `<div class="rcard">
+      <strong>${esc(d.client)}</strong><small>${esc(d.phone||'')} ${contactButtons(d.phone)}</small>
+      <div>${p?esc(p.title):'—'} · ${d.source?esc(srcLabel(d.source)):'—'}</div>
+      <div>${stageSelect(d)}</div>
+      <div>${overdue(d)?`<span class="pill bad">${t('followOverdue')}</span> `:''}${fmtDate(d.follow)} · ${money(d.value)} · ${t('colCommission')}: ${money(commissionOf(d))}</div>
+      <div class="btns"><button class="btn small" data-edit-d="${d.id}">${t('edit')}</button><button class="btn small" data-log-d="${d.id}">${t('log')}</button><button class="btn small" data-del-d="${d.id}" data-arm-key="d${d.id}">${t('del')}</button></div>
+    </div>`;
+  }).join('');
+  const empty=document.getElementById('dEmpty');
+  empty.hidden=rows.length>0;
+  empty.textContent=db.deals.length?t('noMatch'):t('noDeals');
+}
+
+function fillSelects(){
+  const cs=document.getElementById('curSel');
+  cs.innerHTML=CURRENCIES.map(c=>`<option value="${c}" ${c===db.settings.currency?'selected':''}>${c}</option>`).join('');
+  const pc=document.getElementById('pCat'),pcv=pc.value||'all';
+  pc.innerHTML=`<option value="all">${esc(t('allCats'))}</option>`+CATS.map(c=>`<option value="${c}">${esc(catLabel(c))}</option>`).join('');
+  pc.value=pcv;
+  document.getElementById('pCatIn').innerHTML=CATS.map(c=>`<option value="${c}">${esc(catLabel(c))}</option>`).join('');
+  const dSt=document.getElementById('dStage'),curSt=dSt.value||'all';
+  dSt.innerHTML=`<option value="all">${esc(t('allStages'))}</option>`+STAGES.map(s=>`<option value="${s}">${esc(t('st_'+s))}</option>`).join('');
+  dSt.value=curSt;
+  const dSo=document.getElementById('dSource'),curSo=dSo.value||'all';
+  dSo.innerHTML=`<option value="all">${esc(t('allSources'))}</option>`+SOURCES.map(s=>`<option value="${s}">${esc(srcLabel(s))}</option>`).join('');
+  dSo.value=curSo;
+  document.getElementById('dStg').innerHTML=STAGES.map(s=>`<option value="${s}">${esc(t('st_'+s))}</option>`).join('');
+  document.getElementById('dSrc').innerHTML=`<option value="">—</option>`+SOURCES.map(s=>`<option value="${s}">${esc(srcLabel(s))}</option>`).join('');
+  document.getElementById('dLost').innerHTML=`<option value="">—</option>`+LOST_REASONS.map(r=>`<option value="${r}">${esc(t('lost_'+r))}</option>`).join('');
+  const unitOpts=UNITS.map(u=>`<option value="${u}">${esc(unitLabel(u))}</option>`).join('');
+  document.getElementById('pUnit').innerHTML=unitOpts;
+  document.getElementById('pBuiltUnit').innerHTML=unitOpts;
+  document.getElementById('pFacing').innerHTML=['N','S','E','W','NE','NW','SE','SW'].map(f=>`<option value="${f}">${esc(t('fac'+f))}</option>`).join('');
+  document.getElementById('pWater').innerHTML=['canal','tube','none','other'].map(w=>`<option value="${w}">${esc(t('water'+w.charAt(0).toUpperCase()+w.slice(1)))}</option>`).join('');
+  document.getElementById('pDocs').innerHTML=['none','registry','fard','poa','mixed'].map(d=>`<option value="${d}">${esc(docLabel(d))}</option>`).join('');
+}
+function fillPropSelect(selected){
+  document.getElementById('dProp').innerHTML=`<option value="">${esc(t('chooseProp'))}</option>`+db.properties.map(p=>`<option value="${p.id}" ${p.id===selected?'selected':''}>${esc(p.title)} · ${esc(p.location)}</option>`).join('');
+}
+function renderAll(){
+  [renderDashboard,renderProperties,renderDeals].forEach(fn=>{
+    try{fn()}catch(e){console.error(e);toast('Display problem: '+e.message,true)}
+  });
+}
+
+/* ================= Dialog helpers ================= */
+function clearErrors(form){form.querySelectorAll('[data-err]').forEach(e=>e.textContent='');form.querySelectorAll('.invalid').forEach(e=>e.classList.remove('invalid'))}
+function setErr(id,msg){const el=document.querySelector(`[data-err="${id}"]`);if(el)el.textContent=msg;const inp=document.getElementById(id);if(inp)inp.classList.add('invalid')}
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>document.getElementById(b.dataset.close).close()));
+
+/* ================= Property form (flexible) ================= */
+let editingPropId=null;
+// Shows only the fields that make sense for the chosen category and purpose.
+function updateFormFields(){
+  const cat=document.getElementById('pCatIn').value||'plot';
+  const purp=document.getElementById('pPurp').value||'sale';
+  document.querySelectorAll('#propForm [data-cats]').forEach(el=>{
+    el.classList.toggle('hidden-field',!el.dataset.cats.split(',').includes(cat));
+  });
+  document.querySelectorAll('#propForm [data-purpose]').forEach(el=>{
+    el.classList.toggle('hidden-field',el.dataset.purpose!==purp);
+  });
+  document.getElementById('priceLbl').innerHTML=`<label for="pPrice">${esc(purp==='rent'?t('priceRent'):t('priceSale'))}</label>`;
+  updateAreaConv();
+}
+function updateAreaConv(){
+  const v=Number(document.getElementById('pArea').value)||0;
+  const u=document.getElementById('pUnit').value||'marla';
+  const sq=v*UNIT_SQFT[u];
+  document.getElementById('areaConv').textContent=v>0?`${nf(v,2)} ${unitShort(u)} = ${nf(sq)} ${t('sqftLbl')} = ${nf(sq/UNIT_SQFT.marla,2)} ${t('marlaLbl')} = ${nf(sq/UNIT_SQFT.kanal,3)} ${t('kanalLbl')}`:'';
+}
+function openProp(id=null){
+  editingPropId=id;const p=id?propById(id):null;
+  document.getElementById('propDlgTitle').textContent=p?t('edit'):t('addProp');
+  const set=(i,v)=>{document.getElementById(i).value=v==null?'':v};
+  set('pTitle',p?p.title:'');set('pLoc',p?p.location:'');
+  set('pCatIn',p?p.category:'plot');set('pPurp',p?p.purpose:'sale');
+  set('pArea',p?p.areaValue:'');set('pUnit',p?p.areaUnit:'marla');
+  set('pCorner',p?p.corner:'no');set('pFacing',p?p.facing:'N');set('pRoad',p?p.roadWidth:'');set('pWater',p?p.water:'canal');
+  set('pBed',p?p.bedrooms:'');set('pBath',p?p.bathrooms:'');set('pFloors',p?p.floors:'');set('pFloorNo',p?p.floorNo:'');
+  set('pFront',p?p.frontage:'');set('pBuilt',p?p.builtArea:'');set('pBuiltUnit',p?p.builtUnit:'sqft');
+  set('pFurn',p?p.furnished:'no');set('pPark',p?p.parking:'');
+  set('pPrice',p?p.price:'');set('pStatus',p?p.status:'available');set('pDocs',p?p.docs:'none');
+  set('pDeposit',p?p.deposit:'');set('pAdvance',p?p.advance:'');set('pDue',p?p.dueDay:'1');
+  set('pLStart',p?p.leaseStart:'');set('pLEnd',p?p.leaseEnd:'');set('pTenant',p?p.tenant:'');set('pTPhone',p?p.tenantPhone:'');
+  set('pOwner',p?p.owner:'');set('pPhone',p?p.phone:'');set('pNote',p?p.note:'');
+  clearErrors(document.getElementById('propForm'));
+  updateFormFields();
+  document.getElementById('propDlg').showModal();
+}
+document.getElementById('addPropBtn').addEventListener('click',()=>openProp());
+['pCatIn','pPurp','pUnit'].forEach(id=>document.getElementById(id).addEventListener('change',updateFormFields));
+document.getElementById('pArea').addEventListener('input',updateAreaConv);
+document.getElementById('savePropBtn').addEventListener('click',()=>{
+  const form=document.getElementById('propForm');clearErrors(form);
+  const g=id=>document.getElementById(id).value.trim();
+  const cat=g('pCatIn'),purp=g('pPurp');
+  const data={
+    title:g('pTitle'),location:g('pLoc'),category:cat,purpose:purp,
+    areaValue:g('pArea'),areaUnit:g('pUnit'),
+    corner:g('pCorner'),facing:g('pFacing'),roadWidth:g('pRoad'),water:g('pWater'),
+    bedrooms:g('pBed'),bathrooms:g('pBath'),floors:g('pFloors'),floorNo:g('pFloorNo'),frontage:g('pFront'),
+    builtArea:g('pBuilt'),builtUnit:g('pBuiltUnit'),furnished:g('pFurn'),parking:g('pPark'),
+    price:g('pPrice'),status:g('pStatus'),docs:g('pDocs'),
+    deposit:g('pDeposit'),advance:g('pAdvance'),dueDay:g('pDue'),leaseStart:g('pLStart'),leaseEnd:g('pLEnd'),
+    tenant:g('pTenant'),tenantPhone:g('pTPhone'),
+    owner:g('pOwner'),phone:g('pPhone'),note:g('pNote')
+  };
+  let ok=true;
+  const numOk=(v,allowEmpty=true)=>v===''?allowEmpty:(Number.isFinite(Number(v))&&Number(v)>=0);
+  if(!data.title){setErr('pTitle',t('reqTitle'));ok=false}
+  if(!data.location){setErr('pLoc',t('reqLoc'));ok=false}
+  if(!numOk(data.areaValue,false)||Number(data.areaValue)<=0){setErr('pArea',t('reqArea'));ok=false}
+  if(!numOk(data.roadWidth)){setErr('pRoad',t('badNum'));ok=false}
+  if(['house','flat','shop'].includes(cat)){
+    if(!numOk(data.bedrooms)||(data.bedrooms!==''&&!Number.isInteger(Number(data.bedrooms)))){setErr('pBed',t('badBed'));ok=false}
+  }
+  if(!numOk(data.price,false)){setErr('pPrice',t('badNum'));ok=false}
+  if(!PHONE_RE.test(data.phone)){setErr('pPhone',t('badPhone'));ok=false}
+  if(purp==='rent'){
+    if(!numOk(data.deposit)){setErr('pDeposit',t('badNum'));ok=false}
+    const due=Number(data.dueDay);
+    if(data.dueDay!==''&&(!Number.isInteger(due)||due<1||due>31)){setErr('pDue',t('badDue'));ok=false}
+    if(data.leaseStart&&data.leaseEnd&&data.leaseEnd<=data.leaseStart){setErr('pLEnd',t('badLease'));ok=false}
+    if(!PHONE_RE.test(data.tenantPhone)){setErr('pTPhone',t('badPhone'));ok=false}
+  }
+  if(!ok)return;
+  ['areaValue','roadWidth','bedrooms','bathrooms','floors','floorNo','frontage','builtArea','parking','price','deposit','advance','dueDay'].forEach(k=>{
+    data[k]=data[k]===''?'':Number(data[k]);
+  });
+  data.rent=purp==='rent'?data.price:'';
+  if(editingPropId){Object.assign(propById(editingPropId),data)}
+  else{db.properties.push({id:uid(),...data})}
+  if(save()){document.getElementById('propDlg').close();toast(t('saved'));renderAll()}
+});
+
+/* ================= Deal form ================= */
+let editingDealId=null;
+let draftActs=[];
+function checkDuplicate(){
+  const phone=digitsOnly(document.getElementById('dPhone').value);
+  const box=document.getElementById('dupWarn');
+  const other=phone?db.deals.find(d=>d.id!==editingDealId&&digitsOnly(d.phone)===phone):null;
+  if(other){box.textContent=t('dupWarn')+' '+other.client;box.classList.add('show')}
+  else{box.classList.remove('show');box.textContent=''}
+}
+function renderActs(){
+  const box=document.getElementById('actList');
+  box.innerHTML=draftActs.length?draftActs.slice().reverse().map(a=>`<div class="act-item">${esc(t('k'+a.kind.charAt(0).toUpperCase()+a.kind.slice(1)==='KWhatsapp'?'kWa':'k'+a.kind.charAt(0).toUpperCase()+a.kind.slice(1).replace('whatsapp','Wa')))} · ${esc(a.text)}<br><small>${fmtDate(a.at)}</small></div>`).join(''):`<div class="empty">${t('noAct')}</div>`;
+}
+const actLabel=k=>({call:t('kCall'),whatsapp:t('kWa'),visit:t('kVisit'),note:t('kNote')})[k]||k;
+function renderActsFixed(){
+  const box=document.getElementById('actList');
+  box.innerHTML=draftActs.length?draftActs.slice().reverse().map(a=>`<div class="act-item">${esc(actLabel(a.kind))} · ${esc(a.text)}<br><small>${fmtDate(a.at)}</small></div>`).join(''):`<div class="empty">${t('noAct')}</div>`;
+}
+function openDeal(id=null){
+  editingDealId=id;const d=id?db.deals.find(x=>x.id===id):null;
+  draftActs=d?JSON.parse(JSON.stringify(d.activity||[])):[];
+  document.getElementById('dealDlgTitle').textContent=d?t('edit'):t('addDeal');
+  const set=(i,v)=>{document.getElementById(i).value=v==null?'':v};
+  set('dName',d?d.client:'');set('dPhone',d?d.phone:'');
+  fillPropSelect(d?d.propId:'');
+  set('dSrc',d?d.source:'');set('dCamp',d?d.campaign:'');
+  set('dStg',d?d.stage:'new');set('dLost',d?d.lostReason:'');
+  set('dFollow',d?d.follow:addDays(2));set('dValue',d?d.value:'');set('dPct',d?d.pct:2);set('dNote',d?d.note:'');
+  set('actText','');
+  clearErrors(document.getElementById('dealForm'));
+  checkDuplicate();renderActsFixed();
+  document.getElementById('dealDlg').showModal();
+}
+document.getElementById('addDealBtn').addEventListener('click',()=>openDeal());
+document.getElementById('dPhone').addEventListener('input',checkDuplicate);
+document.getElementById('addActBtn').addEventListener('click',()=>{
+  const text=document.getElementById('actText').value.trim();
+  if(!text){toast(t('reqAct'),true);return}
+  draftActs.push({id:uid(),at:todayStr(),kind:document.getElementById('actKind').value,text});
+  document.getElementById('actText').value='';
+  renderActsFixed();
+});
+document.getElementById('saveDealBtn').addEventListener('click',()=>{
+  const form=document.getElementById('dealForm');clearErrors(form);
+  const g=id=>document.getElementById(id).value.trim();
+  const data={client:g('dName'),phone:g('dPhone'),propId:g('dProp'),source:g('dSrc'),campaign:g('dCamp'),
+    stage:g('dStg'),lostReason:g('dLost'),follow:g('dFollow'),value:g('dValue'),pct:g('dPct'),note:g('dNote')};
+  let ok=true;
+  if(!data.client){setErr('dName',t('reqName'));ok=false}
+  if(!PHONE_RE.test(data.phone)){setErr('dPhone',t('badPhone'));ok=false}
+  if(data.campaign&&!/^https?:\/\/\S+$/i.test(data.campaign)){setErr('dCamp',t('badUrl'));ok=false}
+  const value=data.value===''?0:Number(data.value);
+  if(!Number.isFinite(value)||value<0){setErr('dValue',t('badNum'));ok=false}
+  const pct=data.pct===''?0:Number(data.pct);
+  if(!Number.isFinite(pct)||pct<0||pct>20){setErr('dPct',t('badPct'));ok=false}
+  if(data.stage==='lost'&&!data.lostReason){setErr('dLost',t('reqLostReason'));ok=false}
+  if(!ok)return;
+  const dup=digitsOnly(data.phone)?db.deals.find(d=>d.id!==editingDealId&&digitsOnly(d.phone)===digitsOnly(data.phone)):null;
+  if(dup&&!dup._dupOk){
+    dup._dupOk=true;
+    toast(t('dupWarn')+' '+dup.client+' — '+t('dupConfirm'),true);
+    return;
+  }
+  data.value=value;data.pct=pct;data.updated=todayStr();data.activity=draftActs;
+  if(data.stage!=='lost')data.lostReason='';
+  if(editingDealId){
+    const d=db.deals.find(x=>x.id===editingDealId);Object.assign(d,data);syncProperty(d);
+  }else{
+    const d={id:uid(),created:todayStr(),...data};db.deals.push(d);syncProperty(d);
+  }
+  if(save()){document.getElementById('dealDlg').close();toast(t('saved'));renderAll()}
+});
+
+/* ================= Table and card actions ================= */
+function handleProp(e){
+  const ed=e.target.closest('[data-edit-p]'),dl=e.target.closest('[data-del-p]');
+  if(ed)openProp(ed.dataset.editP);
+  if(dl)twoStep(dl,()=>{
+    const id=dl.dataset.delP;
+    db.properties=db.properties.filter(p=>p.id!==id);
+    db.deals.forEach(d=>{if(d.propId===id)d.propId=''});
+    if(save()){toast(t('deleted'));renderAll()}
+  });
+}
+function handleDeal(e){
+  const ed=e.target.closest('[data-edit-d]'),lg=e.target.closest('[data-log-d]'),dl=e.target.closest('[data-del-d]');
+  if(ed)openDeal(ed.dataset.editD);
+  if(lg){openDeal(lg.dataset.logD);setTimeout(()=>document.getElementById('actText').focus(),50)}
+  if(dl)twoStep(dl,()=>{
+    db.deals=db.deals.filter(d=>d.id!==dl.dataset.delD);
+    if(save()){toast(t('deleted'));renderAll()}
+  });
+}
+function handleStage(e){
+  const sel=e.target.closest('[data-stage]');
+  if(!sel)return;
+  const d=db.deals.find(x=>x.id===sel.dataset.stage);
+  if(!d)return;
+  if(sel.value==='lost'){
+    openDeal(d.id);
+    document.getElementById('dStg').value='lost';
+    document.getElementById('dLost').focus();
+    return;
+  }
+  d.stage=sel.value;d.updated=todayStr();d.lostReason='';
+  syncProperty(d);
+  if(save()){toast(t('saved'));renderAll()}
+}
+document.getElementById('pBody').addEventListener('click',handleProp);
+document.getElementById('pCards').addEventListener('click',handleProp);
+document.getElementById('dBody').addEventListener('click',handleDeal);
+document.getElementById('dCards').addEventListener('click',handleDeal);
+document.getElementById('dBody').addEventListener('change',handleStage);
+document.getElementById('dCards').addEventListener('change',handleStage);
+
+/* ================= Filters ================= */
+['pSearch','pPurpose','pCat'].forEach(id=>document.getElementById(id).addEventListener('input',renderProperties));
+['dSearch','dStage','dSource'].forEach(id=>document.getElementById(id).addEventListener('input',renderDeals));
+
+/* ================= Currency ================= */
+document.getElementById('curSel').addEventListener('change',e=>{
+  db.settings.currency=e.target.value;
+  if(save()){renderAll();toast(t('saved'))}
+});
+
+/* ================= CSV export ================= */
+function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}
+function downloadCSV(name,rows){
+  const body=rows.map(r=>r.map(csvCell).join(',')).join('\r\n');
+  const blob=new Blob(['\uFEFF'+body],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  toast(t('exported'));
+}
+document.getElementById('expPropBtn').addEventListener('click',()=>{
+  const rows=[['Title','Location','Category','Purpose','Area','Unit','Area sq ft','Price or rent','Currency','Status','Documents','Owner','Phone']];
+  filteredProps().forEach(p=>rows.push([p.title,p.location,catLabel(p.category),purpLabel(p.purpose),p.areaValue,unitLabel(p.areaUnit),toSqft(p).toFixed(0),p.price,db.settings.currency,statusLabel(p.status),docLabel(p.docs),p.owner||'',p.phone||'']));
+  downloadCSV('properties-'+todayStr()+'.csv',rows);
+});
+document.getElementById('expDealBtn').addEventListener('click',()=>{
+  const rows=[['Client','Phone','Property','Source','Campaign link','Stage','Lost reason','Next follow-up','Deal value','Commission %','Commission','Currency']];
+  filteredDeals().forEach(d=>{const p=propById(d.propId);rows.push([d.client,d.phone||'',p?p.title:'',d.source?srcLabel(d.source):'',d.campaign||'',t('st_'+d.stage),d.lostReason?t('lost_'+d.lostReason):'',d.follow||'',d.value,d.pct,commissionOf(d).toFixed(2),db.settings.currency])});
+  downloadCSV('leads-'+todayStr()+'.csv',rows);
+});
+
+/* ================= Sample data (loads every section at once) ================= */
+function sampleData(){
+  const ids={};['p1','p2','p3','p4','p5','p6','p7','p8'].forEach(k=>ids[k]=uid());
+  const P=(o)=>Object.assign({id:uid(),corner:'no',facing:'',roadWidth:'',water:'',bedrooms:'',bathrooms:'',floors:'',floorNo:'',frontage:'',builtArea:'',builtUnit:'sqft',furnished:'no',parking:'',docs:'registry',deposit:'',advance:'',dueDay:'',leaseStart:'',leaseEnd:'',tenant:'',tenantPhone:'',rent:'',note:'Sample record',sample:true},o);
+  const props=[
+    P({id:ids.p1,title:'Corner plot, 10 marla',location:'Sector B, Main Boulevard, Garden Town',category:'plot',purpose:'sale',areaValue:10,areaUnit:'marla',corner:'yes',facing:'N',roadWidth:60,price:19500000,status:'available',owner:'Sample owner A',phone:'+92 300 0000001',docs:'registry'}),
+    P({id:ids.p2,title:'Residential plot, 5 marla',location:'Phase 5, Block F',category:'plot',purpose:'sale',areaValue:5,areaUnit:'marla',corner:'no',facing:'E',roadWidth:30,price:7800000,status:'booked',owner:'Sample owner B',phone:'+92 300 0000002',docs:'fard'}),
+    P({id:ids.p3,title:'Commercial plot, 1 kanal',location:'Main Ring Road',category:'plot',purpose:'sale',areaValue:1,areaUnit:'kanal',corner:'yes',facing:'S',roadWidth:80,price:42000000,status:'available',owner:'Sample owner C',phone:'+92 300 0000003',docs:'mixed'}),
+    P({id:ids.p4,title:'3-bedroom family house',location:'Model Town, Block C',category:'house',purpose:'sale',areaValue:7,areaUnit:'marla',bedrooms:3,bathrooms:3,floors:2,builtArea:2400,builtUnit:'sqft',furnished:'semi',parking:1,price:34500000,status:'available',owner:'Sample owner D',phone:'+92 300 0000004',docs:'registry'}),
+    P({id:ids.p5,title:'2-bedroom flat for rent',location:'City Centre, Floor 3',category:'flat',purpose:'rent',areaValue:1100,areaUnit:'sqft',bedrooms:2,bathrooms:2,floorNo:3,builtArea:1100,furnished:'no',parking:1,rent:65000,price:65000,deposit:130000,advance:65000,dueDay:5,leaseStart:addDays(-60),leaseEnd:addDays(300),tenant:'Sample tenant A',tenantPhone:'+92 311 0000201',status:'sold',owner:'Sample owner E',phone:'+92 300 0000005',docs:'registry'}),
+    P({id:ids.p6,title:'Ground floor shop',location:'Main Market, Shop 14',category:'shop',purpose:'rent',areaValue:400,areaUnit:'sqft',frontage:18,roadWidth:40,floors:1,bathrooms:1,builtArea:400,rent:120000,price:120000,deposit:240000,advance:120000,dueDay:1,leaseStart:addDays(-20),leaseEnd:addDays(340),tenant:'Sample shop owner',tenantPhone:'+92 321 0000301',status:'available',owner:'Sample owner F',phone:'+92 300 0000006',docs:'registry'}),
+    P({id:ids.p7,title:'Farm land, 10 acres',location:'Canal Road, 12 km out',category:'agri',purpose:'sale',areaValue:10,areaUnit:'acre',facing:'W',roadWidth:20,water:'tube',price:95000000,status:'available',owner:'Sample owner G',phone:'+92 300 0000007',docs:'fard'}),
+    P({id:ids.p8,title:'Office floor for rent',location:'Business Plaza, 4th floor',category:'shop',purpose:'rent',areaValue:2500,areaUnit:'sqft',frontage:0,bathrooms:2,builtArea:2500,rent:250000,price:250000,deposit:500000,advance:250000,dueDay:10,leaseStart:addDays(-120),leaseEnd:addDays(-5),tenant:'Sample company',tenantPhone:'+92 42 0000401',status:'sold',owner:'Sample owner H',phone:'+92 300 0000008',docs:'registry'})
+  ];
+  const D=(o)=>Object.assign({id:uid(),created:addDays(-6),activity:[],source:'',campaign:'',lostReason:'',note:'Sample record',sample:true,updated:todayStr(),value:0,pct:2},o);
+  const deals=[
+    D({client:'Sample buyer 1',phone:'+92 311 0000101',propId:ids.p1,stage:'viewing',follow:addDays(1),value:19200000,pct:2,source:'fb_post',campaign:'https://www.facebook.com/',activity:[{id:uid(),at:addDays(-1),kind:'call',text:'Asked about possession date'},{id:uid(),at:addDays(-1),kind:'whatsapp',text:'Sent plot layout and price'}]}),
+    D({client:'Sample buyer 2',phone:'+92 311 0000102',propId:ids.p3,stage:'negotiation',follow:addDays(2),value:41000000,pct:1.5,source:'ig_ad',campaign:'https://www.instagram.com/',activity:[{id:uid(),at:todayStr(),kind:'visit',text:'Site visit completed'}]}),
+    D({client:'Sample buyer 3',phone:'+92 311 0000103',propId:ids.p4,stage:'booked',follow:addDays(4),value:34000000,pct:1.5,source:'referral',updated:addDays(-2)}),
+    D({client:'Sample buyer 4',phone:'+92 311 0000104',propId:ids.p2,stage:'closed',follow:'',value:7800000,pct:2,source:'walkin',updated:todayStr()}),
+    D({client:'Sample tenant',phone:'+92 311 0000105',propId:ids.p6,stage:'contacted',follow:addDays(-1),value:120000,pct:8,source:'ig_post',campaign:'https://www.instagram.com/'}),
+    D({client:'Sample investor',phone:'+92 311 0000106',propId:ids.p7,stage:'new',follow:addDays(5),value:95000000,pct:1,source:'fb_ad',campaign:'https://www.facebook.com/'}),
+    D({client:'Sample buyer 5',phone:'',propId:'',stage:'new',follow:addDays(3),value:0,pct:2,source:'wa_status'}),
+    D({client:'Sample buyer 6',phone:'+92 311 0000107',propId:ids.p1,stage:'lost',follow:'',value:19500000,pct:2,source:'fb_post',campaign:'https://www.facebook.com/',lostReason:'financing'})
+  ];
+  return {settings:{currency:db.settings.currency},properties:props,deals};
+}
+let sampleArmed=false,sampleTimer;
+document.getElementById('sampleBtn').addEventListener('click',()=>{
+  const btn=document.getElementById('sampleBtn');
+  const hasData=db.properties.length||db.deals.length;
+  if(hasData&&!sampleArmed){
+    sampleArmed=true;document.getElementById('sampleNote').textContent=t('sampleSure');
+    sampleTimer=setTimeout(()=>{sampleArmed=false;document.getElementById('sampleNote').textContent=''},3000);
+    return;
+  }
+  clearTimeout(sampleTimer);sampleArmed=false;document.getElementById('sampleNote').textContent='';
+  db=sampleData();
+  if(save()){toast(t('sampleDone'));showView('dashboard')}
+});
+const isSample=r=>r&&(r.sample===true||r.note==='Sample record');
+document.getElementById('clearSampleBtn').addEventListener('click',e=>{
+  twoStep(e.currentTarget,()=>{
+    if(!db.properties.some(isSample)&&!db.deals.some(isSample)){toast(t('clearSampleNone'),true);return}
+    const removed=new Set(db.properties.filter(isSample).map(p=>p.id));
+    db.properties=db.properties.filter(p=>!isSample(p));
+    db.deals=db.deals.filter(d=>!isSample(d)).map(d=>{if(removed.has(d.propId))d.propId='';return d});
+    if(save()){toast(t('clearSampleDone'));renderAll()}
+  });
+});
+document.getElementById('clearAllBtn').addEventListener('click',e=>{
+  twoStep(e.currentTarget,()=>{
+    db.properties=[];db.deals=[];
+    if(save()){toast(t('clearAllDone'));renderAll()}
+  });
+});
+document.getElementById('backupBtn').addEventListener('click',()=>{
+  const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='propertydesk-backup-'+todayStr()+'.json';a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  toast(t('backup'));
+});
+
+document.getElementById('langBtn').addEventListener('click',toggleLang);
+load();
+try{const l=localStorage.getItem('pdcrm_lang');if(l==='ur'||l==='en')lang=l}catch(e){}
+applyLang();
+</script>
+</body>
+</html>
