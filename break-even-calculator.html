@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Break-even calculator with unit economics. Find break-even units and revenue, contribution per unit, target profit volume and margin of safety. Works in any currency.">
+<meta name="theme-color" content="#0b1220">
+<title>Break-Even Calculator with Unit Economics | Margin of Safety</title>
+<script>
+  (function(){try{var t=localStorage.getItem('app_theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}})();
+</script>
+<style>
+:root{
+  --bg1:#f4f7fc;--bg2:#e9eef7;
+  --hero:linear-gradient(120deg,#ffffff,#eef4fd);
+  --panel:#ffffff;--panel2:#f1f5fb;--input:#ffffff;
+  --line:rgba(20,40,70,.14);--line2:rgba(20,40,70,.08);
+  --text:#0f1b2d;--muted:#55657d;
+  --blue:#1c6fd6;--teal:#0b8f73;--gold:#9a6500;--red:#c2334a;
+  --accent-grad:linear-gradient(135deg,#1c6fd6,#4aa8ee);--accent-text:#ffffff;
+  --btn2:#e6edf8;--btn2-text:#0f1b2d;
+  --danger-bg:rgba(194,51,74,.08);--danger-text:#b1283e;
+  --warn-bg:rgba(154,101,0,.07);--warn-line:rgba(154,101,0,.3);
+  --note-bg:rgba(28,111,214,.06);--note-line:rgba(28,111,214,.18);
+  --toast-bg:#ffffff;--shadow:0 12px 30px rgba(20,40,70,.10);
+  --status-bg:rgba(154,101,0,.1);--status-good-bg:rgba(11,143,115,.1);
+  --cm:#0b8f73;--vc:#c9a227;
+  color-scheme:light;
+}
+html[data-theme="dark"]{
+  --bg1:#07101d;--bg2:#101c2e;
+  --hero:linear-gradient(120deg,rgba(24,49,78,.9),rgba(16,30,49,.78));
+  --panel:rgba(17,30,49,.88);--panel2:#16263d;--input:#0b1728;
+  --line:rgba(190,211,238,.15);--line2:rgba(190,211,238,.08);
+  --text:#edf4ff;--muted:#a8b8ce;
+  --blue:#70c5ff;--teal:#62e0c1;--gold:#f4cb78;--red:#ff8585;
+  --accent-grad:linear-gradient(135deg,#3a9edb,#7bd2ff);--accent-text:#061322;
+  --btn2:#223650;--btn2-text:#edf4ff;
+  --danger-bg:rgba(255,133,133,.12);--danger-text:#ffaaaa;
+  --warn-bg:rgba(244,203,120,.07);--warn-line:rgba(244,203,120,.3);
+  --note-bg:rgba(112,197,255,.07);--note-line:rgba(112,197,255,.18);
+  --toast-bg:#16263d;--shadow:0 18px 50px rgba(0,0,0,.24);
+  --status-bg:rgba(244,203,120,.13);--status-good-bg:rgba(98,224,193,.12);
+  --cm:#62e0c1;--vc:#f4cb78;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:dark){
+  html:not([data-theme="light"]){
+    --bg1:#07101d;--bg2:#101c2e;
+    --hero:linear-gradient(120deg,rgba(24,49,78,.9),rgba(16,30,49,.78));
+    --panel:rgba(17,30,49,.88);--panel2:#16263d;--input:#0b1728;
+    --line:rgba(190,211,238,.15);--line2:rgba(190,211,238,.08);
+    --text:#edf4ff;--muted:#a8b8ce;
+    --blue:#70c5ff;--teal:#62e0c1;--gold:#f4cb78;--red:#ff8585;
+    --accent-grad:linear-gradient(135deg,#3a9edb,#7bd2ff);--accent-text:#061322;
+    --btn2:#223650;--btn2-text:#edf4ff;
+    --danger-bg:rgba(255,133,133,.12);--danger-text:#ffaaaa;
+    --warn-bg:rgba(244,203,120,.07);--warn-line:rgba(244,203,120,.3);
+    --note-bg:rgba(112,197,255,.07);--note-line:rgba(112,197,255,.18);
+    --toast-bg:#16263d;--shadow:0 18px 50px rgba(0,0,0,.24);
+    --status-bg:rgba(244,203,120,.13);--status-good-bg:rgba(98,224,193,.12);
+    --cm:#62e0c1;--vc:#f4cb78;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 10% 0%,var(--bg2) 0,transparent 40%),var(--bg1);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+.wrap{max-width:1180px;margin:auto;padding:20px 16px 44px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.btn-link{display:inline-flex;align-items:center;gap:6px;color:var(--text);text-decoration:none;border:1px solid var(--line);background:var(--panel);padding:9px 14px;border-radius:10px;font-weight:700;font-size:.86rem}
+.btn-link:hover{border-color:var(--blue)}
+.theme-btn{background:var(--panel);color:var(--text);border:1px solid var(--line);padding:9px 14px;border-radius:10px;font:700 .86rem system-ui;cursor:pointer}
+.theme-btn:hover{border-color:var(--blue)}
+.hero{padding:28px;border:1px solid var(--line);border-radius:22px;background:var(--hero);box-shadow:var(--shadow);margin-bottom:20px}
+.eyebrow{color:var(--teal);font-size:.76rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.hero h1{font-size:clamp(1.65rem,4vw,2.5rem);line-height:1.15;margin:8px 0}
+.hero p{color:var(--muted);max-width:760px;margin:8px 0 0}
+.layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);gap:20px;align-items:start}
+.stack{display:grid;gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
+.card h2{font-size:1.03rem;margin:0 0 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:rgba(28,111,214,.12);color:var(--blue);font-size:.8rem}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.field{min-width:0}
+.field.full{grid-column:1/-1}
+label{display:block;color:var(--muted);font-size:.82rem;margin:0 0 6px}
+input,select{width:100%;min-height:43px;border-radius:10px;border:1px solid var(--line);background:var(--input);color:var(--text);padding:10px 11px;font:inherit;outline:none}
+input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(28,111,214,.14)}
+input.invalid{border-color:var(--red)}
+input[type=range]{min-height:auto;padding:0;accent-color:var(--blue)}
+.hint{font-size:.76rem;color:var(--muted);margin-top:5px}
+.hint.err{color:var(--danger-text)}
+.rangehead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.rangehead b{color:var(--blue)}
+.summary{position:sticky;top:14px}
+.status{display:inline-flex;padding:5px 10px;border-radius:99px;font-size:.76rem;font-weight:800;background:var(--status-bg);color:var(--gold);border:1px solid var(--warn-line)}
+.status.good{background:var(--status-good-bg);color:var(--teal);border-color:rgba(11,143,115,.3)}
+.status.bad{background:var(--danger-bg);color:var(--danger-text);border-color:var(--danger-text)}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.kpi{padding:14px;border-radius:13px;background:var(--panel2);border:1px solid var(--line)}
+.kpi small{display:block;color:var(--muted);font-size:.75rem}
+.kpi strong{display:block;font-size:clamp(1.05rem,2vw,1.45rem);margin-top:5px;overflow-wrap:anywhere}
+.teal{color:var(--teal)}.blue{color:var(--blue)}.gold{color:var(--gold)}.red{color:var(--red)}
+.split{display:flex;height:12px;border-radius:8px;overflow:hidden;border:1px solid var(--line);margin-top:6px;background:var(--panel2)}
+.split i{display:block;height:100%;transition:width .35s}
+.split .cm{background:var(--cm)}.split .vc{background:var(--vc)}
+.legend{display:flex;justify-content:space-between;font-size:.76rem;color:var(--muted);margin-top:8px;gap:8px;flex-wrap:wrap}
+.rows{border-top:1px solid var(--line);margin-top:12px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line2);font-size:.86rem}
+.row span:last-child{text-align:right;font-weight:650;overflow-wrap:anywhere}
+.row.total{font-size:1rem;font-weight:800;border-bottom:0}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}
+button{border:0;border-radius:10px;padding:11px 15px;font:700 .86rem system-ui;cursor:pointer}
+.primary{background:var(--accent-grad);color:var(--accent-text)}
+.secondary{background:var(--btn2);color:var(--btn2-text);border:1px solid var(--line)}
+.danger{background:var(--danger-bg);color:var(--danger-text);border:1px solid var(--danger-text)}
+button:hover{filter:brightness(1.06)}
+.note{background:var(--note-bg);border:1px solid var(--note-line);padding:12px;border-radius:12px;color:var(--muted);font-size:.8rem;margin-top:14px}
+.warning{border-color:var(--warn-line);background:var(--warn-bg)}
+.section-sub{color:var(--muted);font-size:.8rem;margin:-8px 0 14px}
+.footer{text-align:center;color:var(--muted);font-size:.76rem;margin-top:22px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--toast-bg);color:var(--text);border:1px solid var(--line);padding:12px 18px;border-radius:12px;box-shadow:var(--shadow);opacity:0;transition:all .25s;pointer-events:none;max-width:90vw;text-align:center;z-index:50}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{border-color:var(--danger-text);color:var(--danger-text)}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.summary{position:static}.wrap{padding:12px 12px 30px}.hero{padding:21px}.card{padding:16px}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.kpis{gap:8px}.kpi{padding:11px}.row{font-size:.8rem}}
+@media print{
+  html,body{background:#fff!important;color:#111!important}
+  .hero,.card{background:#fff!important;color:#111!important;box-shadow:none;border:1px solid #bbb}
+  .hero p,label,.hint,.note,.section-sub,.footer,.legend{color:#444!important}
+  .summary{position:static}
+  input,select,.actions,.topbar,.eyebrow,.toast{display:none!important}
+  .kpi{background:#f4f6f8!important;color:#111!important}
+  .kpi small{color:#444!important}
+  .row{border-color:#ddd!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="topbar">
+  <a class="btn-link" href="index.html">← Back to menu</a>
+  <button class="theme-btn" id="themeBtn" type="button">Night mode</button>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">Business • Unit economics</div>
+  <h1>Break-Even Calculator</h1>
+  <p>Find how many units you must sell to cover your costs, how much you need for your target profit, and how much safety margin your expected sales give you. Works in any currency.</p>
+</header>
+
+<div class="layout">
+<main class="stack">
+
+<section class="card">
+  <h2><span class="num">01</span> Currency and unit economics</h2>
+  <div class="grid">
+    <div class="field"><label for="currency">Currency</label>
+      <select id="currency">
+        <option value="USD">USD — US Dollar</option>
+        <option value="EUR">EUR — Euro</option>
+        <option value="GBP">GBP — Pound Sterling</option>
+        <option value="CAD">CAD — Canadian Dollar</option>
+        <option value="AUD">AUD — Australian Dollar</option>
+        <option value="AED">AED — UAE Dirham</option>
+        <option value="SAR">SAR — Saudi Riyal</option>
+        <option value="PKR">PKR — Pakistani Rupee</option>
+        <option value="INR">INR — Indian Rupee</option>
+        <option value="ZAR">ZAR — South African Rand</option>
+        <option value="NGN">NGN — Nigerian Naira</option>
+        <option value="KES">KES — Kenyan Shilling</option>
+      </select>
+    </div>
+    <div class="field"><label for="price">Selling price per unit</label><input id="price" type="number" min="0" step="any" value="28"></div>
+    <div class="field"><label for="cogs">Product cost per unit</label><input id="cogs" type="number" min="0" step="any" value="9.5"></div>
+    <div class="field"><label for="pack">Packaging per unit</label><input id="pack" type="number" min="0" step="any" value="1.5"></div>
+    <div class="field"><label for="ship">Shipping or fulfilment per unit</label><input id="ship" type="number" min="0" step="any" value="3"><div class="hint">Costs that rise with each unit sold.</div></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2><span class="num">02</span> Monthly fixed costs and goals</h2>
+  <div class="grid">
+    <div class="field"><label for="coreFixed">Rent, wages and utilities per month</label><input id="coreFixed" type="number" min="0" step="any" value="2400"></div>
+    <div class="field"><label for="opsFixed">Software, admin and other fixed costs</label><input id="opsFixed" type="number" min="0" step="any" value="800"></div>
+    <div class="field"><label for="target">Target net profit per month</label><input id="target" type="number" min="0" step="any" value="2000"></div>
+    <div class="field"><label for="expected">Expected units sold per month</label><input id="expected" type="number" min="0" step="any" value="420"></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2><span class="num">03</span> What if? Sensitivity</h2>
+  <p class="section-sub">Move the sliders to test a price change or a change in unit costs. Your entered figures stay the same.</p>
+  <div class="field">
+    <div class="rangehead"><label for="priceAdj" style="margin:0">Selling price change</label><b id="priceAdjLabel">0%</b></div>
+    <input id="priceAdj" type="range" min="-30" max="40" step="1" value="0">
+  </div>
+  <div class="field" style="margin-top:16px">
+    <div class="rangehead"><label for="varAdj" style="margin:0">Unit cost change (product, packaging, shipping)</label><b id="varAdjLabel">0%</b></div>
+    <input id="varAdj" type="range" min="-25" max="40" step="1" value="0">
+  </div>
+</section>
+
+<section class="card">
+  <h2><span class="num">04</span> Saved analyses</h2>
+  <div class="grid">
+    <div class="field full"><label for="presetName">Name to save this analysis</label><input id="presetName" type="text" placeholder="e.g. Ceramic mug 2027"></div>
+    <div class="field full"><label for="presetSelect">Saved analyses</label><select id="presetSelect"><option value="">Choose a saved analysis…</option></select></div>
+  </div>
+  <div class="actions"><button class="primary" id="saveBtn">Save analysis</button><button class="secondary" id="deleteBtn">Delete selected</button></div>
+  <div class="hint">Saved analyses stay in this browser on this device. They are not uploaded to a server.</div>
+</section>
+
+</main>
+
+<aside class="card summary">
+  <h2>Break-even summary <span id="status" class="status">Enter your figures</span></h2>
+  <div class="kpis">
+    <div class="kpi"><small>Break-even units per month</small><strong class="blue" id="beUnits">—</strong></div>
+    <div class="kpi"><small>Break-even revenue</small><strong id="beRevenue">—</strong></div>
+    <div class="kpi"><small>Contribution per unit</small><strong class="teal" id="cmUnit">—</strong></div>
+    <div class="kpi"><small>Expected net profit per month</small><strong id="expProfit">—</strong></div>
+  </div>
+
+  <div class="split"><i class="cm" id="barCm" style="width:0"></i><i class="vc" id="barVc" style="width:0"></i></div>
+  <div class="legend"><span><span class="teal">■</span> Contribution &nbsp; <span class="gold">■</span> Variable cost</span><span id="cmPct">—</span></div>
+
+  <div class="rows">
+    <div class="row"><span>Units needed for target profit</span><span id="targetUnits">—</span></div>
+    <div class="row"><span>Break-even sales per day (30-day month)</span><span id="dailyBe">—</span></div>
+    <div class="row"><span>Margin of safety</span><span id="mos">—</span></div>
+    <div class="row"><span>Total fixed costs per month</span><span id="fixedTotal">—</span></div>
+    <div class="row total"><span>Expected units vs break-even</span><span id="verdict">—</span></div>
+  </div>
+
+  <div class="actions"><button class="primary" id="csvBtn">Export CSV</button><button class="secondary" id="printBtn">Print / Save PDF</button><button class="danger" id="resetBtn">Reset amounts</button></div>
+  <div class="note warning"><strong>Note:</strong> This model assumes that unit costs stay the same at every volume and that all sales have the same price. Real businesses also face discounts, returns, payment fees and taxes. Include those in your unit costs for a more accurate result.</div>
+</aside>
+</div>
+<footer class="footer">Break-Even Calculator v1.1 • Figures are calculated in your browser • No data is sent to a server</footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const amountIds=['price','cogs','pack','ship','coreFixed','opsFixed','target','expected'];
+const ids=['currency','priceAdj','varAdj',...amountIds];
+const $=id=>document.getElementById(id);
+
+function read(id,{min=0,max=Infinity}={}){
+  const el=$(id),raw=el.value.trim();
+  el.classList.remove('invalid');
+  if(raw==='')return 0;
+  const n=Number(raw);
+  if(!Number.isFinite(n)||n<min||n>max){el.classList.add('invalid');return NaN}
+  return n;
+}
+const money=(n,digits=0)=>{
+  try{return new Intl.NumberFormat(undefined,{style:'currency',currency:$('currency').value,maximumFractionDigits:digits,minimumFractionDigits:digits}).format(n)}
+  catch{return $('currency').value+' '+n.toFixed(digits)}
+};
+const signed=(n,digits=0)=>(n>=0?'+':'−')+money(Math.abs(n),digits);
+
+/* Theme */
+function currentTheme(){
+  const saved=document.documentElement.getAttribute('data-theme');
+  if(saved)return saved;
+  return window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+}
+function paintThemeButton(){$('themeBtn').textContent=currentTheme()==='dark'?'Day mode':'Night mode'}
+$('themeBtn').addEventListener('click',()=>{
+  const next=currentTheme()==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',next);
+  try{localStorage.setItem('app_theme',next)}catch(e){}
+  paintThemeButton();
+});
+
+/* Toast */
+let toastTimer;
+function toast(msg,isErr=false){const t=$('toast');t.textContent=msg;t.className='toast show'+(isErr?' err':'');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.className='toast',2800)}
+
+function setStatus(text,cls){const s=$('status');s.textContent=text;s.className='status'+(cls?' '+cls:'')}
+
+function calculate(){
+  const price=read('price'),cogs=read('cogs'),pack=read('pack'),ship=read('ship'),
+        coreFixed=read('coreFixed'),opsFixed=read('opsFixed'),target=read('target'),expected=read('expected');
+  const pAdj=Number($('priceAdj').value),vAdj=Number($('varAdj').value);
+  $('priceAdjLabel').textContent=(pAdj>=0?'+':'')+pAdj+'%';
+  $('varAdjLabel').textContent=(vAdj>=0?'+':'')+vAdj+'%';
+
+  if([price,cogs,pack,ship,coreFixed,opsFixed,target,expected].some(Number.isNaN)){
+    setStatus('Check the highlighted fields','bad');return null;
+  }
+  if(price<=0){
+    setStatus('Enter a selling price above zero','bad');return null;
+  }
+
+  const effPrice=price*(1+pAdj/100);
+  const effVar=(cogs+pack+ship)*(1+vAdj/100);
+  const cm=effPrice-effVar;
+  const cmRatio=effPrice>0?cm/effPrice*100:0;
+  const fixed=coreFixed+opsFixed;
+
+  const beUnits=cm>0?Math.ceil(fixed/cm):null;
+  const beRevenue=beUnits!==null?beUnits*effPrice:null;
+  const targetUnits=cm>0?Math.ceil((fixed+target)/cm):null;
+  const expProfit=expected*cm-fixed;
+  const mos=cm>0&&expected>0?(expected-beUnits)/expected*100:null;
+  const daily=beUnits!==null?beUnits/30:null;
+
+  $('beUnits').textContent=beUnits!==null?beUnits.toLocaleString()+' units':'Not possible';
+  $('beRevenue').textContent=beRevenue!==null?money(beRevenue):'—';
+  $('cmUnit').textContent=money(cm,2);
+  $('cmUnit').className=cm>0?'teal':'red';
+  $('expProfit').textContent=signed(expProfit);
+  $('expProfit').className=expProfit>=0?'teal':'red';
+
+  $('targetUnits').textContent=targetUnits!==null?targetUnits.toLocaleString()+' units':'—';
+  $('dailyBe').textContent=daily!==null?daily.toFixed(1)+' per day':'—';
+  $('mos').textContent=mos!==null?mos.toFixed(1)+'%':'—';
+  $('mos').className=mos===null?'':(mos>=20?'teal':(mos>=0?'gold':'red'));
+  $('fixedTotal').textContent=money(fixed);
+
+  const cmPos=Math.max(0,Math.min(100,cmRatio));
+  $('barCm').style.width=cmPos+'%';
+  $('barVc').style.width=(100-cmPos)+'%';
+  $('cmPct').textContent=cmRatio.toFixed(1)+'% contribution margin';
+
+  const verdict=$('verdict');
+  if(cm<=0){
+    verdict.textContent='Unit costs are above the price';verdict.className='red';
+    setStatus('Negative contribution: each sale loses money','bad');
+  }else if(expProfit<0){
+    verdict.textContent='Below break-even at expected sales';verdict.className='red';
+    setStatus('Below break-even at expected sales','bad');
+  }else if(mos<15){
+    verdict.textContent='Profitable, but the margin of safety is thin';verdict.className='gold';
+    setStatus('Thin safety margin','');
+  }else{
+    verdict.textContent='Profitable with a healthy margin of safety';verdict.className='teal';
+    setStatus('Above break-even','good');
+  }
+
+  return {cur:$('currency').value,price,cogs,pack,ship,coreFixed,opsFixed,target,expected,pAdj,vAdj,
+          effPrice,cm,cmRatio,fixed,beUnits,beRevenue,targetUnits,expProfit,mos,daily};
+}
+
+function record(){const d={};ids.forEach(id=>d[id]=$(id).value);return d}
+function apply(d){ids.forEach(id=>{if(d[id]!==undefined)$(id).value=d[id]});calculate()}
+function getSaved(){try{return JSON.parse(localStorage.getItem('break_even_records')||'{}')}catch{return {}}}
+function setSaved(all){try{localStorage.setItem('break_even_records',JSON.stringify(all));return true}catch{return false}}
+function refresh(selected=''){const s=$('presetSelect'),all=getSaved();s.innerHTML='<option value="">Choose a saved analysis…</option>';Object.keys(all).sort().forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=k;if(k===selected)o.selected=true;s.appendChild(o)})}
+
+function save(){
+  const name=$('presetName').value.trim();
+  if(!name){toast('Please enter a name for this analysis.',true);return}
+  const all=getSaved();all[name]=record();
+  if(setSaved(all)){refresh(name);toast('Analysis saved in this browser.')}
+  else toast('Could not save. Browser storage may be unavailable.',true);
+}
+
+function exportCSV(){
+  const v=calculate();
+  if(!v){toast('Fix the highlighted fields first.',true);return}
+  const rows=[
+    ['Metric','Value'],
+    ['Currency',v.cur],
+    ['Selling price per unit (after change)',v.effPrice.toFixed(2)],
+    ['Variable cost per unit (before change)',(v.cogs+v.pack+v.ship).toFixed(2)],
+    ['Price change (%)',v.pAdj],
+    ['Unit cost change (%)',v.vAdj],
+    ['Contribution per unit',v.cm.toFixed(2)],
+    ['Contribution margin (%)',v.cmRatio.toFixed(1)],
+    ['Total fixed costs per month',v.fixed],
+    ['Break-even units per month',v.beUnits===null?'Not possible':v.beUnits],
+    ['Break-even revenue',v.beRevenue===null?'Not possible':v.beRevenue.toFixed(2)],
+    ['Units for target profit',v.targetUnits===null?'Not possible':v.targetUnits],
+    ['Target net profit per month',v.target],
+    ['Expected units per month',v.expected],
+    ['Expected net profit per month',v.expProfit.toFixed(2)],
+    ['Margin of safety (%)',v.mos===null?'Not available':v.mos.toFixed(1)]
+  ];
+  const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='break-even-analysis.csv';a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  toast('CSV downloaded.');
+}
+
+// Two-step reset. Only the amounts are cleared. Currency and the sensitivity sliders are kept.
+let resetArmed=false,resetTimer;
+$('resetBtn').addEventListener('click',()=>{
+  const btn=$('resetBtn');
+  if(!resetArmed){
+    resetArmed=true;btn.textContent='Click again to confirm';
+    resetTimer=setTimeout(()=>{resetArmed=false;btn.textContent='Reset amounts'},3000);
+    return;
+  }
+  clearTimeout(resetTimer);resetArmed=false;btn.textContent='Reset amounts';
+  ['cogs','pack','ship','coreFixed','opsFixed','target','expected'].forEach(id=>$(id).value='0');
+  $('price').value='0';
+  $('presetName').value='';$('presetSelect').value='';
+  calculate();
+  toast('Amounts reset. Currency and sliders were kept.');
+});
+
+$('saveBtn').addEventListener('click',save);
+$('presetSelect').addEventListener('change',()=>{const name=$('presetSelect').value;if(name){const d=getSaved()[name];if(d){apply(d);toast('Loaded: '+name)}}});
+$('deleteBtn').addEventListener('click',()=>{
+  const name=$('presetSelect').value;
+  if(!name){toast('Choose a saved analysis first.',true);return}
+  const all=getSaved();delete all[name];
+  if(setSaved(all)){refresh();toast('Analysis deleted.')}
+});
+$('csvBtn').addEventListener('click',exportCSV);
+$('printBtn').addEventListener('click',()=>window.print());
+ids.forEach(id=>$(id).addEventListener(id==='currency'?'change':'input',calculate));
+paintThemeButton();
+refresh();calculate();
+</script>
+</body>
+</html>

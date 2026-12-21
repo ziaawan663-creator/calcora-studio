@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Cash flow calculator and runway simulator. Track monthly cash in and out, one-time items, a safety cash floor, a stress test and a lean-cost scenario to see when cash could run low. Works in any currency.">
+<meta name="theme-color" content="#0b1220">
+<title>Cash Flow Calculator | Runway, Stress Test & 6-Month Forecast</title>
+<script>
+  (function(){try{var t=localStorage.getItem('app_theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}})();
+</script>
+<style>
+:root{
+  --bg1:#f4f7fc;--bg2:#e9eef7;
+  --hero:linear-gradient(120deg,#ffffff,#eef4fd);
+  --panel:#ffffff;--panel2:#f1f5fb;--input:#ffffff;
+  --line:rgba(20,40,70,.14);--line2:rgba(20,40,70,.08);
+  --text:#0f1b2d;--muted:#55657d;
+  --blue:#1c6fd6;--teal:#0b8f73;--gold:#9a6500;--red:#c2334a;
+  --accent-grad:linear-gradient(135deg,#1c6fd6,#4aa8ee);--accent-text:#ffffff;
+  --btn2:#e6edf8;--btn2-text:#0f1b2d;
+  --danger-bg:rgba(194,51,74,.08);--danger-text:#b1283e;
+  --warn-bg:rgba(154,101,0,.07);--warn-line:rgba(154,101,0,.3);
+  --note-bg:rgba(28,111,214,.06);--note-line:rgba(28,111,214,.18);
+  --toast-bg:#ffffff;--shadow:0 12px 30px rgba(20,40,70,.10);
+  --status-bg:rgba(154,101,0,.1);--status-good-bg:rgba(11,143,115,.1);
+  color-scheme:light;
+}
+html[data-theme="dark"]{
+  --bg1:#07101d;--bg2:#101c2e;
+  --hero:linear-gradient(120deg,rgba(24,49,78,.9),rgba(16,30,49,.78));
+  --panel:rgba(17,30,49,.88);--panel2:#16263d;--input:#0b1728;
+  --line:rgba(190,211,238,.15);--line2:rgba(190,211,238,.08);
+  --text:#edf4ff;--muted:#a8b8ce;
+  --blue:#70c5ff;--teal:#62e0c1;--gold:#f4cb78;--red:#ff8585;
+  --accent-grad:linear-gradient(135deg,#3a9edb,#7bd2ff);--accent-text:#061322;
+  --btn2:#223650;--btn2-text:#edf4ff;
+  --danger-bg:rgba(255,133,133,.12);--danger-text:#ffaaaa;
+  --warn-bg:rgba(244,203,120,.07);--warn-line:rgba(244,203,120,.3);
+  --note-bg:rgba(112,197,255,.07);--note-line:rgba(112,197,255,.18);
+  --toast-bg:#16263d;--shadow:0 18px 50px rgba(0,0,0,.24);
+  --status-bg:rgba(244,203,120,.13);--status-good-bg:rgba(98,224,193,.12);
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:dark){
+  html:not([data-theme="light"]){
+    --bg1:#07101d;--bg2:#101c2e;
+    --hero:linear-gradient(120deg,rgba(24,49,78,.9),rgba(16,30,49,.78));
+    --panel:rgba(17,30,49,.88);--panel2:#16263d;--input:#0b1728;
+    --line:rgba(190,211,238,.15);--line2:rgba(190,211,238,.08);
+    --text:#edf4ff;--muted:#a8b8ce;
+    --blue:#70c5ff;--teal:#62e0c1;--gold:#f4cb78;--red:#ff8585;
+    --accent-grad:linear-gradient(135deg,#3a9edb,#7bd2ff);--accent-text:#061322;
+    --btn2:#223650;--btn2-text:#edf4ff;
+    --danger-bg:rgba(255,133,133,.12);--danger-text:#ffaaaa;
+    --warn-bg:rgba(244,203,120,.07);--warn-line:rgba(244,203,120,.3);
+    --note-bg:rgba(112,197,255,.07);--note-line:rgba(112,197,255,.18);
+    --toast-bg:#16263d;--shadow:0 18px 50px rgba(0,0,0,.24);
+    --status-bg:rgba(244,203,120,.13);--status-good-bg:rgba(98,224,193,.12);
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 10% 0%,var(--bg2) 0,transparent 40%),var(--bg1);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+.wrap{max-width:1180px;margin:auto;padding:20px 16px 44px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.btn-link{display:inline-flex;align-items:center;gap:6px;color:var(--text);text-decoration:none;border:1px solid var(--line);background:var(--panel);padding:9px 14px;border-radius:10px;font-weight:700;font-size:.86rem}
+.btn-link:hover{border-color:var(--blue)}
+.theme-btn{background:var(--panel);color:var(--text);border:1px solid var(--line);padding:9px 14px;border-radius:10px;font:700 .86rem system-ui;cursor:pointer}
+.theme-btn:hover{border-color:var(--blue)}
+.hero{padding:28px;border:1px solid var(--line);border-radius:22px;background:var(--hero);box-shadow:var(--shadow);margin-bottom:20px}
+.eyebrow{color:var(--teal);font-size:.76rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.hero h1{font-size:clamp(1.65rem,4vw,2.5rem);line-height:1.15;margin:8px 0}
+.hero p{color:var(--muted);max-width:760px;margin:8px 0 0}
+.layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);gap:20px;align-items:start}
+.stack{display:grid;gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
+.card h2{font-size:1.03rem;margin:0 0 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:rgba(28,111,214,.12);color:var(--blue);font-size:.8rem}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.field{min-width:0}
+.field.full{grid-column:1/-1}
+label{display:block;color:var(--muted);font-size:.82rem;margin:0 0 6px}
+input,select{width:100%;min-height:43px;border-radius:10px;border:1px solid var(--line);background:var(--input);color:var(--text);padding:10px 11px;font:inherit;outline:none}
+input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(28,111,214,.14)}
+input.invalid{border-color:var(--red)}
+input[type=range]{min-height:auto;padding:0;accent-color:var(--blue)}
+.hint{font-size:.76rem;color:var(--muted);margin-top:5px}
+.hint.err{color:var(--danger-text)}
+.rangehead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.rangehead b{color:var(--blue)}
+.summary{position:sticky;top:14px}
+.status{display:inline-flex;padding:5px 10px;border-radius:99px;font-size:.76rem;font-weight:800;background:var(--status-bg);color:var(--gold);border:1px solid var(--warn-line)}
+.status.good{background:var(--status-good-bg);color:var(--teal);border-color:rgba(11,143,115,.3)}
+.status.bad{background:var(--danger-bg);color:var(--danger-text);border-color:var(--danger-text)}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.kpi{padding:14px;border-radius:13px;background:var(--panel2);border:1px solid var(--line)}
+.kpi small{display:block;color:var(--muted);font-size:.75rem}
+.kpi strong{display:block;font-size:clamp(1.02rem,2vw,1.4rem);margin-top:5px;overflow-wrap:anywhere}
+.teal{color:var(--teal)}.blue{color:var(--blue)}.gold{color:var(--gold)}.red{color:var(--red)}
+.months{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.m{padding:10px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);text-align:center}
+.m small{display:block;color:var(--muted);font-size:.72rem}
+.m strong{display:block;font-size:.9rem;margin-top:3px;overflow-wrap:anywhere}
+.rows{border-top:1px solid var(--line);margin-top:12px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line2);font-size:.86rem}
+.row span:last-child{text-align:right;font-weight:650;overflow-wrap:anywhere}
+.row.total{font-size:1rem;font-weight:800;border-bottom:0}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}
+button{border:0;border-radius:10px;padding:11px 15px;font:700 .86rem system-ui;cursor:pointer}
+.primary{background:var(--accent-grad);color:var(--accent-text)}
+.secondary{background:var(--btn2);color:var(--btn2-text);border:1px solid var(--line)}
+.danger{background:var(--danger-bg);color:var(--danger-text);border:1px solid var(--danger-text)}
+button:hover{filter:brightness(1.06)}
+.note{background:var(--note-bg);border:1px solid var(--note-line);padding:12px;border-radius:12px;color:var(--muted);font-size:.8rem;margin-top:14px}
+.warning{border-color:var(--warn-line);background:var(--warn-bg)}
+.section-sub{color:var(--muted);font-size:.8rem;margin:-8px 0 14px}
+.subhead{font-size:.9rem;font-weight:700;margin:16px 0 8px;color:var(--blue)}
+.footer{text-align:center;color:var(--muted);font-size:.76rem;margin-top:22px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--toast-bg);color:var(--text);border:1px solid var(--line);padding:12px 18px;border-radius:12px;box-shadow:var(--shadow);opacity:0;transition:all .25s;pointer-events:none;max-width:90vw;text-align:center;z-index:50}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{border-color:var(--danger-text);color:var(--danger-text)}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.summary{position:static}.wrap{padding:12px 12px 30px}.hero{padding:21px}.card{padding:16px}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.kpis{gap:8px}.kpi{padding:11px}.months{grid-template-columns:repeat(2,minmax(0,1fr))}.row{font-size:.8rem}}
+@media print{
+  html,body{background:#fff!important;color:#111!important}
+  .hero,.card{background:#fff!important;color:#111!important;box-shadow:none;border:1px solid #bbb}
+  .hero p,label,.hint,.note,.section-sub,.footer{color:#444!important}
+  .summary{position:static}
+  input,select,.actions,.topbar,.eyebrow,.toast{display:none!important}
+  .kpi,.m{background:#f4f6f8!important;color:#111!important}
+  .kpi small,.m small{color:#444!important}
+  .row{border-color:#ddd!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="topbar">
+  <a class="btn-link" href="index.html">← Back to menu</a>
+  <button class="theme-btn" id="themeBtn" type="button">Night mode</button>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">Business • Cash planning</div>
+  <h1>Cash Flow Calculator</h1>
+  <p>See how your cash balance moves month by month, when it could fall below your safety floor, and how a slowdown in income or a cut in costs would change that. Works in any currency.</p>
+</header>
+
+<div class="layout">
+<main class="stack">
+
+<section class="card">
+  <h2><span class="num">01</span> Cash today and safety floor</h2>
+  <div class="grid">
+    <div class="field"><label for="currency">Currency</label>
+      <select id="currency">
+        <option value="USD">USD — US Dollar</option>
+        <option value="EUR">EUR — Euro</option>
+        <option value="GBP">GBP — Pound Sterling</option>
+        <option value="CAD">CAD — Canadian Dollar</option>
+        <option value="AUD">AUD — Australian Dollar</option>
+        <option value="AED">AED — UAE Dirham</option>
+        <option value="SAR">SAR — Saudi Riyal</option>
+        <option value="PKR">PKR — Pakistani Rupee</option>
+        <option value="INR">INR — Indian Rupee</option>
+        <option value="ZAR">ZAR — South African Rand</option>
+        <option value="NGN">NGN — Nigerian Naira</option>
+        <option value="KES">KES — Kenyan Shilling</option>
+      </select>
+    </div>
+    <div class="field"><label for="cash">Cash available today</label><input id="cash" type="number" min="0" step="any" value="18500"></div>
+    <div class="field full"><label for="floor">Safety floor (the least cash you want to keep)</label><input id="floor" type="number" min="0" step="any" value="4000"><div class="hint">Runway counts the months until your cash falls to this level.</div></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2><span class="num">02</span> Monthly cash in and out</h2>
+  <p class="section-sub">Recurring amounts repeat every month. One-time amounts happen in month 1 only.</p>
+  <div class="grid">
+    <div class="field"><label for="recIn">Recurring cash in per month</label><input id="recIn" type="number" min="0" step="any" value="6200"></div>
+    <div class="field"><label for="recOut">Recurring cash out per month</label><input id="recOut" type="number" min="0" step="any" value="5400"></div>
+    <div class="field"><label for="oneIn">One-time cash in (month 1)</label><input id="oneIn" type="number" min="0" step="any" value="800"></div>
+    <div class="field"><label for="oneOut">One-time cash out (month 1)</label><input id="oneOut" type="number" min="0" step="any" value="1100"></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2><span class="num">03</span> Scenarios</h2>
+  <div class="field">
+    <div class="rangehead"><label for="drop" style="margin:0">Stress test: cash in falls by (%)</label><b id="dropLabel">15%</b></div>
+    <input id="drop" type="range" min="0" max="80" step="5" value="15">
+  </div>
+  <div class="field" style="margin-top:16px">
+    <div class="rangehead"><label for="trim" style="margin:0">Lean plan: recurring cash out is cut by (%)</label><b id="trimLabel">10%</b></div>
+    <input id="trim" type="range" min="0" max="50" step="5" value="10">
+  </div>
+</section>
+
+<section class="card">
+  <h2><span class="num">04</span> Saved plans</h2>
+  <div class="grid">
+    <div class="field full"><label for="presetName">Name to save this plan</label><input id="presetName" type="text" placeholder="e.g. Business plan 2027"></div>
+    <div class="field full"><label for="presetSelect">Saved plans</label><select id="presetSelect"><option value="">Choose a saved plan…</option></select></div>
+  </div>
+  <div class="actions"><button class="primary" id="saveBtn">Save plan</button><button class="secondary" id="deleteBtn">Delete selected</button></div>
+  <div class="hint">Saved plans stay in this browser on this device. They are not uploaded to a server.</div>
+</section>
+
+</main>
+
+<aside class="card summary">
+  <h2>Cash summary <span id="status" class="status">Enter your figures</span></h2>
+  <div class="kpis">
+    <div class="kpi"><small>Net cash flow per month (recurring)</small><strong id="netFlow">—</strong></div>
+    <div class="kpi"><small>Runway (current plan)</small><strong class="blue" id="runway">—</strong></div>
+    <div class="kpi"><small>Runway (stress test)</small><strong class="gold" id="stressRunway">—</strong></div>
+    <div class="kpi"><small>Runway (lean plan)</small><strong class="teal" id="leanRunway">—</strong></div>
+  </div>
+
+  <div class="subhead">Cash balance, next 6 months (current plan)</div>
+  <div class="months" id="months"></div>
+
+  <div class="rows">
+    <div class="row"><span>Cash above the safety floor today</span><span id="usable">—</span></div>
+    <div class="row"><span>Total cash in, month 1</span><span id="in1">—</span></div>
+    <div class="row"><span>Total cash out, month 1</span><span id="out1">—</span></div>
+    <div class="row"><span>Cash out needed to break even</span><span id="be">—</span></div>
+    <div class="row total"><span>Cash at end of month 6</span><span class="blue" id="m6">—</span></div>
+  </div>
+
+  <div class="actions"><button class="primary" id="csvBtn">Export CSV</button><button class="secondary" id="printBtn">Print / Save PDF</button><button class="danger" id="resetBtn">Reset amounts</button></div>
+  <div class="note warning"><strong>Note:</strong> This is a forecast based on the amounts you enter. Real cash flow changes with payment delays, seasonal sales and price changes. Keep a buffer, and update the figures every month.</div>
+</aside>
+</div>
+<footer class="footer">Cash Flow Calculator v1.1 • Figures are calculated in your browser • No data is sent to a server</footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const amountIds=['cash','floor','recIn','recOut','oneIn','oneOut'];
+const ids=['currency','drop','trim',...amountIds];
+const $=id=>document.getElementById(id);
+const HORIZON=36;
+
+function read(id,{min=0,max=Infinity}={}){
+  const el=$(id),raw=el.value.trim();
+  el.classList.remove('invalid');
+  if(raw==='')return 0;
+  const n=Number(raw);
+  if(!Number.isFinite(n)||n<min||n>max){el.classList.add('invalid');return NaN}
+  return n;
+}
+const money=(n,digits=0)=>{
+  try{return new Intl.NumberFormat(undefined,{style:'currency',currency:$('currency').value,maximumFractionDigits:digits,minimumFractionDigits:digits}).format(n)}
+  catch{return $('currency').value+' '+n.toFixed(digits)}
+};
+const signed=(n)=>(n>=0?'+':'−')+money(Math.abs(n));
+
+/* Theme */
+function currentTheme(){
+  const saved=document.documentElement.getAttribute('data-theme');
+  if(saved)return saved;
+  return window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+}
+function paintThemeButton(){$('themeBtn').textContent=currentTheme()==='dark'?'Day mode':'Night mode'}
+$('themeBtn').addEventListener('click',()=>{
+  const next=currentTheme()==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',next);
+  try{localStorage.setItem('app_theme',next)}catch(e){}
+  paintThemeButton();
+});
+
+/* Toast */
+let toastTimer;
+function toast(msg,isErr=false){const t=$('toast');t.textContent=msg;t.className='toast show'+(isErr?' err':'');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.className='toast',2800)}
+
+function setStatus(text,cls){const s=$('status');s.textContent=text;s.className='status'+(cls?' '+cls:'')}
+
+// Month-by-month simulation.
+// Month 1 includes one-time items. Later months include recurring items only.
+// Returns the balance for each month and the number of whole months the cash stays at or above the floor.
+function simulate(cash,floor,recIn,recOut,oneIn,oneOut,dropPct,trimPct){
+  const inRec=recIn*(1-dropPct/100);
+  const outRec=recOut*(1-trimPct/100);
+  const balances=[];
+  let bal=cash;
+  let runway=null;
+  for(let m=1;m<=HORIZON;m++){
+    const inflow=inRec+(m===1?oneIn:0);
+    const outflow=outRec+(m===1?oneOut:0);
+    bal+=inflow-outflow;
+    if(m<=6)balances.push(bal);
+    if(runway===null&&bal<floor)runway=m-1;
+  }
+  return {balances,runway,end:bal};
+}
+
+function runwayText(r){
+  if(r===null)return 'Above floor for '+HORIZON+'+ months';
+  return r+' month'+(r===1?'':'s');
+}
+
+function calculate(){
+  const cash=read('cash'),floor=read('floor'),recIn=read('recIn'),recOut=read('recOut'),
+        oneIn=read('oneIn'),oneOut=read('oneOut');
+  const drop=Number($('drop').value),trim=Number($('trim').value);
+  $('dropLabel').textContent=drop+'%';
+  $('trimLabel').textContent=trim+'%';
+
+  if([cash,floor,recIn,recOut,oneIn,oneOut].some(Number.isNaN)){setStatus('Check the highlighted fields','bad');return null}
+
+  const plan=simulate(cash,floor,recIn,recOut,oneIn,oneOut,0,0);
+  const stress=simulate(cash,floor,recIn,recOut,oneIn,oneOut,drop,0);
+  const lean=simulate(cash,floor,recIn,recOut,oneIn,oneOut,0,trim);
+
+  const netRec=recIn-recOut;
+  const in1=recIn+oneIn,out1=recOut+oneOut;
+  const beOut=recIn+oneIn;
+  const usable=Math.max(0,cash-floor);
+
+  $('netFlow').textContent=signed(netRec);
+  $('netFlow').className=netRec>=0?'teal':'red';
+  $('runway').textContent=runwayText(plan.runway);
+  $('stressRunway').textContent=runwayText(stress.runway);
+  $('leanRunway').textContent=runwayText(lean.runway);
+
+  $('months').innerHTML=plan.balances.map((b,i)=>`<div class="m"><small>Month ${i+1}</small><strong class="${b<floor?'red':(b<cash?'gold':'teal')}">${money(b)}</strong></div>`).join('');
+
+  $('usable').textContent=money(usable);
+  $('in1').textContent=money(in1);
+  $('out1').textContent=money(out1);
+  $('be').textContent=money(beOut)+' (cash in)';
+  const m6=plan.balances[5];
+  const m6El=$('m6');m6El.textContent=money(m6);m6El.className=m6<floor?'red':'blue';
+
+  if(cash<floor){setStatus('Cash is already below the safety floor','bad')}
+  else if(plan.runway!==null&&plan.runway<3){setStatus('Cash could fall below the floor within 3 months','bad')}
+  else if(plan.runway!==null&&plan.runway<6){setStatus('Cash could fall below the floor within 6 months','')}
+  else{setStatus('Cash plan is healthy','good')}
+
+  return {cur:$('currency').value,cash,floor,recIn,recOut,oneIn,oneOut,drop,trim,netRec,in1,out1,beOut,usable,plan,stress,lean};
+}
+
+function record(){const d={};ids.forEach(id=>d[id]=$(id).value);return d}
+function apply(d){ids.forEach(id=>{if(d[id]!==undefined)$(id).value=d[id]});calculate()}
+function getSaved(){try{return JSON.parse(localStorage.getItem('cash_flow_records')||'{}')}catch{return {}}}
+function setSaved(all){try{localStorage.setItem('cash_flow_records',JSON.stringify(all));return true}catch{return false}}
+function refresh(selected=''){const s=$('presetSelect'),all=getSaved();s.innerHTML='<option value="">Choose a saved plan…</option>';Object.keys(all).sort().forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=k;if(k===selected)o.selected=true;s.appendChild(o)})}
+
+function save(){
+  const name=$('presetName').value.trim();
+  if(!name){toast('Please enter a name for this plan.',true);return}
+  const all=getSaved();all[name]=record();
+  if(setSaved(all)){refresh(name);toast('Plan saved in this browser.')}
+  else toast('Could not save. Browser storage may be unavailable.',true);
+}
+
+function exportCSV(){
+  const v=calculate();
+  if(!v){toast('Fix the highlighted fields first.',true);return}
+  const rows=[
+    ['Metric','Value'],
+    ['Currency',v.cur],
+    ['Cash available today',v.cash],
+    ['Safety floor',v.floor],
+    ['Recurring cash in per month',v.recIn],
+    ['Recurring cash out per month',v.recOut],
+    ['One-time cash in (month 1)',v.oneIn],
+    ['One-time cash out (month 1)',v.oneOut],
+    ['Net recurring cash flow per month',v.netRec],
+    ['Runway, current plan (months)',v.plan.runway===null?'Above horizon':v.plan.runway],
+    ['Stress test cash-in fall (%)',v.drop],
+    ['Runway, stress test (months)',v.stress.runway===null?'Above horizon':v.stress.runway],
+    ['Lean plan cash-out cut (%)',v.trim],
+    ['Runway, lean plan (months)',v.lean.runway===null?'Above horizon':v.lean.runway],
+    ['Cash above floor today',v.usable],
+    ['Cash at end of month 1',v.plan.balances[0].toFixed(2)],
+    ['Cash at end of month 6',v.plan.balances[5].toFixed(2)]
+  ];
+  const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='cash-flow-forecast.csv';a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  toast('CSV downloaded.');
+}
+
+// Two-step reset. Only the amounts are cleared. Currency and scenario sliders are kept.
+let resetArmed=false,resetTimer;
+$('resetBtn').addEventListener('click',()=>{
+  const btn=$('resetBtn');
+  if(!resetArmed){
+    resetArmed=true;btn.textContent='Click again to confirm';
+    resetTimer=setTimeout(()=>{resetArmed=false;btn.textContent='Reset amounts'},3000);
+    return;
+  }
+  clearTimeout(resetTimer);resetArmed=false;btn.textContent='Reset amounts';
+  ['cash','floor','recIn','recOut','oneIn','oneOut'].forEach(id=>$(id).value='0');
+  $('presetName').value='';$('presetSelect').value='';
+  calculate();
+  toast('Amounts reset. Currency and scenarios were kept.');
+});
+
+$('saveBtn').addEventListener('click',save);
+$('presetSelect').addEventListener('change',()=>{const name=$('presetSelect').value;if(name){const d=getSaved()[name];if(d){apply(d);toast('Loaded: '+name)}}});
+$('deleteBtn').addEventListener('click',()=>{
+  const name=$('presetSelect').value;
+  if(!name){toast('Choose a saved plan first.',true);return}
+  const all=getSaved();delete all[name];
+  if(setSaved(all)){refresh();toast('Plan deleted.')}
+});
+$('csvBtn').addEventListener('click',exportCSV);
+$('printBtn').addEventListener('click',()=>window.print());
+ids.forEach(id=>$(id).addEventListener(id==='currency'?'change':'input',calculate));
+paintThemeButton();
+refresh();calculate();
+</script>
+</body>
+</html>

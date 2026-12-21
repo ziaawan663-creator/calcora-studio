@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Landed cost calculator for imports. Add freight, insurance, customs duty, clearance and optional import tax to find the true cost per unit, compare shipping modes and check profit. Works in any currency.">
+<meta name="theme-color" content="#0b1220">
+<title>Landed Cost Calculator | Import Duty, Freight & Unit Cost</title>
+<script>
+  (function(){try{var t=localStorage.getItem('app_theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}})();
+</script>
+<style>
+:root{
+  --bg1:#f4f7fc;--bg2:#e9eef7;
+  --hero:linear-gradient(120deg,#ffffff,#eef4fd);
+  --panel:#ffffff;--panel2:#f1f5fb;--input:#ffffff;
+  --line:rgba(20,40,70,.14);--line2:rgba(20,40,70,.08);
+  --text:#0f1b2d;--muted:#55657d;
+  --blue:#1c6fd6;--teal:#0b8f73;--gold:#9a6500;--red:#c2334a;
+  --accent-grad:linear-gradient(135deg,#1c6fd6,#4aa8ee);--accent-text:#ffffff;
+  --btn2:#e6edf8;--btn2-text:#0f1b2d;
+  --danger-bg:rgba(194,51,74,.08);--danger-text:#b1283e;
+  --warn-bg:rgba(154,101,0,.07);--warn-line:rgba(154,101,0,.3);
+  --note-bg:rgba(28,111,214,.06);--note-line:rgba(28,111,214,.18);
+  --toast-bg:#ffffff;--shadow:0 12px 30px rgba(20,40,70,.10);
+  --status-bg:rgba(154,101,0,.1);--status-good-bg:rgba(11,143,115,.1);
+  --c-goods:#1c6fd6;--c-fees:#c9a227;--c-duty:#c2334a;
+  color-scheme:light;
+}
+html[data-theme="dark"]{
+  --bg1:#07101d;--bg2:#101c2e;
+  --hero:linear-gradient(120deg,rgba(24,49,78,.9),rgba(16,30,49,.78));
+  --panel:rgba(17,30,49,.88);--panel2:#16263d;--input:#0b1728;
+  --line:rgba(190,211,238,.15);--line2:rgba(190,211,238,.08);
+  --text:#edf4ff;--muted:#a8b8ce;
+  --blue:#70c5ff;--teal:#62e0c1;--gold:#f4cb78;--red:#ff8585;
+  --accent-grad:linear-gradient(135deg,#3a9edb,#7bd2ff);--accent-text:#061322;
+  --btn2:#223650;--btn2-text:#edf4ff;
+  --danger-bg:rgba(255,133,133,.12);--danger-text:#ffaaaa;
+  --warn-bg:rgba(244,203,120,.07);--warn-line:rgba(244,203,120,.3);
+  --note-bg:rgba(112,197,255,.07);--note-line:rgba(112,197,255,.18);
+  --toast-bg:#16263d;--shadow:0 18px 50px rgba(0,0,0,.24);
+  --status-bg:rgba(244,203,120,.13);--status-good-bg:rgba(98,224,193,.12);
+  --c-goods:#70c5ff;--c-fees:#f4cb78;--c-duty:#ff8585;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:dark){
+  html:not([data-theme="light"]){
+    --bg1:#07101d;--bg2:#101c2e;
+    --hero:linear-gradient(120deg,rgba(24,49,78,.9),rgba(16,30,49,.78));
+    --panel:rgba(17,30,49,.88);--panel2:#16263d;--input:#0b1728;
+    --line:rgba(190,211,238,.15);--line2:rgba(190,211,238,.08);
+    --text:#edf4ff;--muted:#a8b8ce;
+    --blue:#70c5ff;--teal:#62e0c1;--gold:#f4cb78;--red:#ff8585;
+    --accent-grad:linear-gradient(135deg,#3a9edb,#7bd2ff);--accent-text:#061322;
+    --btn2:#223650;--btn2-text:#edf4ff;
+    --danger-bg:rgba(255,133,133,.12);--danger-text:#ffaaaa;
+    --warn-bg:rgba(244,203,120,.07);--warn-line:rgba(244,203,120,.3);
+    --note-bg:rgba(112,197,255,.07);--note-line:rgba(112,197,255,.18);
+    --toast-bg:#16263d;--shadow:0 18px 50px rgba(0,0,0,.24);
+    --status-bg:rgba(244,203,120,.13);--status-good-bg:rgba(98,224,193,.12);
+    --c-goods:#70c5ff;--c-fees:#f4cb78;--c-duty:#ff8585;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 10% 0%,var(--bg2) 0,transparent 40%),var(--bg1);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+.wrap{max-width:1180px;margin:auto;padding:20px 16px 44px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.btn-link{display:inline-flex;align-items:center;gap:6px;color:var(--text);text-decoration:none;border:1px solid var(--line);background:var(--panel);padding:9px 14px;border-radius:10px;font-weight:700;font-size:.86rem}
+.btn-link:hover{border-color:var(--blue)}
+.theme-btn{background:var(--panel);color:var(--text);border:1px solid var(--line);padding:9px 14px;border-radius:10px;font:700 .86rem system-ui;cursor:pointer}
+.theme-btn:hover{border-color:var(--blue)}
+.hero{padding:28px;border:1px solid var(--line);border-radius:22px;background:var(--hero);box-shadow:var(--shadow);margin-bottom:20px}
+.eyebrow{color:var(--teal);font-size:.76rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.hero h1{font-size:clamp(1.65rem,4vw,2.5rem);line-height:1.15;margin:8px 0}
+.hero p{color:var(--muted);max-width:760px;margin:8px 0 0}
+.layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);gap:20px;align-items:start}
+.stack{display:grid;gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
+.card h2{font-size:1.03rem;margin:0 0 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:rgba(28,111,214,.12);color:var(--blue);font-size:.8rem}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.field{min-width:0}
+.field.full{grid-column:1/-1}
+label{display:block;color:var(--muted);font-size:.82rem;margin:0 0 6px}
+input,select{width:100%;min-height:43px;border-radius:10px;border:1px solid var(--line);background:var(--input);color:var(--text);padding:10px 11px;font:inherit;outline:none}
+input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(28,111,214,.14)}
+input.invalid{border-color:var(--red)}
+input[type=range]{min-height:auto;padding:0;accent-color:var(--blue)}
+input[type=checkbox]{width:18px;min-height:18px;accent-color:var(--teal)}
+.hint{font-size:.76rem;color:var(--muted);margin-top:5px}
+.hint.err{color:var(--danger-text)}
+.rangehead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.rangehead b{color:var(--blue)}
+.toggle{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--panel2)}
+.toggle label{margin:0;color:var(--text)}
+.summary{position:sticky;top:14px}
+.status{display:inline-flex;padding:5px 10px;border-radius:99px;font-size:.76rem;font-weight:800;background:var(--status-bg);color:var(--gold);border:1px solid var(--warn-line)}
+.status.good{background:var(--status-good-bg);color:var(--teal);border-color:rgba(11,143,115,.3)}
+.status.bad{background:var(--danger-bg);color:var(--danger-text);border-color:var(--danger-text)}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.kpi{padding:14px;border-radius:13px;background:var(--panel2);border:1px solid var(--line)}
+.kpi small{display:block;color:var(--muted);font-size:.75rem}
+.kpi strong{display:block;font-size:clamp(1.05rem,2vw,1.45rem);margin-top:5px;overflow-wrap:anywhere}
+.teal{color:var(--teal)}.blue{color:var(--blue)}.gold{color:var(--gold)}.red{color:var(--red)}
+.split{display:flex;height:12px;border-radius:8px;overflow:hidden;border:1px solid var(--line);margin-top:6px;background:var(--panel2)}
+.split i{display:block;height:100%;transition:width .35s}
+.split .goods{background:var(--c-goods)}.split .fees{background:var(--c-fees)}.split .duty{background:var(--c-duty)}
+.legend{display:flex;justify-content:space-between;font-size:.76rem;color:var(--muted);margin-top:8px;gap:8px;flex-wrap:wrap}
+.rows{border-top:1px solid var(--line);margin-top:12px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line2);font-size:.86rem}
+.row span:last-child{text-align:right;font-weight:650;overflow-wrap:anywhere}
+.row.total{font-size:1rem;font-weight:800;border-bottom:0}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}
+button{border:0;border-radius:10px;padding:11px 15px;font:700 .86rem system-ui;cursor:pointer}
+.primary{background:var(--accent-grad);color:var(--accent-text)}
+.secondary{background:var(--btn2);color:var(--btn2-text);border:1px solid var(--line)}
+.danger{background:var(--danger-bg);color:var(--danger-text);border:1px solid var(--danger-text)}
+button:hover{filter:brightness(1.06)}
+.note{background:var(--note-bg);border:1px solid var(--note-line);padding:12px;border-radius:12px;color:var(--muted);font-size:.8rem;margin-top:14px}
+.warning{border-color:var(--warn-line);background:var(--warn-bg)}
+.section-sub{color:var(--muted);font-size:.8rem;margin:-8px 0 14px}
+.subhead{font-size:.9rem;font-weight:700;margin:18px 0 10px;color:var(--blue)}
+.footer{text-align:center;color:var(--muted);font-size:.76rem;margin-top:22px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--toast-bg);color:var(--text);border:1px solid var(--line);padding:12px 18px;border-radius:12px;box-shadow:var(--shadow);opacity:0;transition:all .25s;pointer-events:none;max-width:90vw;text-align:center;z-index:50}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{border-color:var(--danger-text);color:var(--danger-text)}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.summary{position:static}.wrap{padding:12px 12px 30px}.hero{padding:21px}.card{padding:16px}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.kpis{gap:8px}.kpi{padding:11px}.row{font-size:.8rem}}
+@media print{
+  html,body{background:#fff!important;color:#111!important}
+  .hero,.card{background:#fff!important;color:#111!important;box-shadow:none;border:1px solid #bbb}
+  .hero p,label,.hint,.note,.section-sub,.footer,.legend{color:#444!important}
+  .summary{position:static}
+  input,select,.actions,.topbar,.eyebrow,.toast{display:none!important}
+  .kpi{background:#f4f6f8!important;color:#111!important}
+  .kpi small{color:#444!important}
+  .row{border-color:#ddd!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="topbar">
+  <a class="btn-link" href="index.html">← Back to menu</a>
+  <button class="theme-btn" id="themeBtn" type="button">Night mode</button>
+</div>
+
+<header class="hero">
+  <div class="eyebrow">Import • Logistics</div>
+  <h1>Landed Cost Calculator</h1>
+  <p>Find the true cost of each imported unit once freight, insurance, customs duty and clearance are included. Compare two shipping options and check the profit at your selling price. Works in any currency.</p>
+</header>
+
+<div class="layout">
+<main class="stack">
+
+<section class="card">
+  <h2><span class="num">01</span> Shipment and goods</h2>
+  <div class="grid">
+    <div class="field"><label for="currency">Currency</label>
+      <select id="currency">
+        <option value="USD">USD — US Dollar</option>
+        <option value="EUR">EUR — Euro</option>
+        <option value="GBP">GBP — Pound Sterling</option>
+        <option value="CAD">CAD — Canadian Dollar</option>
+        <option value="AUD">AUD — Australian Dollar</option>
+        <option value="AED">AED — UAE Dirham</option>
+        <option value="SAR">SAR — Saudi Riyal</option>
+        <option value="PKR">PKR — Pakistani Rupee</option>
+        <option value="INR">INR — Indian Rupee</option>
+        <option value="ZAR">ZAR — South African Rand</option>
+        <option value="NGN">NGN — Nigerian Naira</option>
+        <option value="KES">KES — Kenyan Shilling</option>
+      </select>
+    </div>
+    <div class="field"><label for="qty">Units in this shipment</label><input id="qty" type="number" min="1" step="1" value="250"></div>
+    <div class="field"><label for="goods">Supplier price per unit (goods only)</label><input id="goods" type="number" min="0" step="any" value="18"></div>
+    <div class="field"><label for="freight">International freight for the whole shipment</label><input id="freight" type="number" min="0" step="any" value="950"></div>
+    <div class="field"><label for="insurance">Cargo insurance for the whole shipment</label><input id="insurance" type="number" min="0" step="any" value="120"></div>
+    <div class="field"><label for="clearance">Customs clearance and local delivery</label><input id="clearance" type="number" min="0" step="any" value="330"></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2><span class="num">02</span> Duty and import tax</h2>
+  <div class="grid">
+    <div class="field"><label for="duty">Customs duty rate (%)</label><input id="duty" type="number" min="0" max="100" step="any" value="12"><div class="hint">Duty is charged on the goods value plus freight and insurance (CIF value).</div></div>
+    <div class="field"><label for="importTax">Import tax such as VAT or GST (%)</label><input id="importTax" type="number" min="0" max="100" step="any" value="0"></div>
+    <div class="field full"><div class="toggle"><input id="includeImportTax" type="checkbox"><label for="includeImportTax">Count import tax as a cost</label></div><div class="hint">Leave this off if you can reclaim the import tax. Turn it on if you cannot, or if it is a real cost for you. Check the rules for your country.</div></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2><span class="num">03</span> Compare two shipping options</h2>
+  <p class="section-sub">Option A and Option B use the same goods and duty rate. Only the freight and transit time change.</p>
+  <div class="grid">
+    <div class="field"><label for="aFreight">Option A freight (total)</label><input id="aFreight" type="number" min="0" step="any" value="1400"></div>
+    <div class="field"><label for="aDays">Option A transit days</label><input id="aDays" type="number" min="0" step="1" value="7"></div>
+    <div class="field"><label for="bFreight">Option B freight (total)</label><input id="bFreight" type="number" min="0" step="any" value="650"></div>
+    <div class="field"><label for="bDays">Option B transit days</label><input id="bDays" type="number" min="0" step="1" value="28"></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2><span class="num">04</span> Selling price and profit</h2>
+  <div class="grid">
+    <div class="field"><label for="sellPrice">Selling price per unit</label><input id="sellPrice" type="number" min="0" step="any" value="42"></div>
+    <div class="field"><label for="sellCost">Local selling or handling cost per unit</label><input id="sellCost" type="number" min="0" step="any" value="3"></div>
+    <div class="field full">
+      <div class="rangehead"><label for="target" style="margin:0">Target net margin (%)</label><b id="targetLabel">30%</b></div>
+      <input id="target" type="range" min="5" max="75" step="1" value="30">
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h2><span class="num">05</span> Saved shipments</h2>
+  <div class="grid">
+    <div class="field full"><label for="presetName">Name to save this shipment</label><input id="presetName" type="text" placeholder="e.g. Cookware batch March 2027"></div>
+    <div class="field full"><label for="presetSelect">Saved shipments</label><select id="presetSelect"><option value="">Choose a saved shipment…</option></select></div>
+  </div>
+  <div class="actions"><button class="primary" id="saveBtn">Save shipment</button><button class="secondary" id="deleteBtn">Delete selected</button></div>
+  <div class="hint">Saved shipments stay in this browser on this device. They are not uploaded to a server.</div>
+</section>
+
+</main>
+
+<aside class="card summary">
+  <h2>Landed cost summary <span id="status" class="status">Enter your figures</span></h2>
+  <div class="kpis">
+    <div class="kpi"><small>True landed cost per unit</small><strong class="blue" id="landedUnit">—</strong></div>
+    <div class="kpi"><small>Total landed cost</small><strong id="landedTotal">—</strong></div>
+    <div class="kpi"><small>Extra cost on top of goods</small><strong class="gold" id="uplift">—</strong></div>
+    <div class="kpi"><small>Net profit per unit</small><strong id="profitUnit">—</strong></div>
+  </div>
+
+  <div class="split"><i class="goods" id="barGoods" style="width:0"></i><i class="fees" id="barFees" style="width:0"></i><i class="duty" id="barDuty" style="width:0"></i></div>
+  <div class="legend"><span><span style="color:var(--c-goods)">■</span> Goods &nbsp; <span style="color:var(--c-fees)">■</span> Freight & clearance &nbsp; <span class="red">■</span> Duty</span></div>
+
+  <div class="rows">
+    <div class="row"><span>Goods subtotal</span><span id="goodsOut">—</span></div>
+    <div class="row"><span>Freight, insurance and clearance</span><span id="feesOut">—</span></div>
+    <div class="row"><span>Customs duty</span><span id="dutyOut">—</span></div>
+    <div class="row"><span>Import tax counted as a cost</span><span id="taxOut">—</span></div>
+    <div class="row total"><span>Total landed cost</span><span class="teal" id="totalOut">—</span></div>
+  </div>
+
+  <div class="subhead">Selling price check</div>
+  <div class="rows" style="margin-top:0">
+    <div class="row"><span>Cost per unit including selling cost</span><span id="allInUnit">—</span></div>
+    <div class="row"><span>Profit per unit at your price</span><span id="profitOut">—</span></div>
+    <div class="row"><span>Profit for this shipment</span><span id="batchOut">—</span></div>
+    <div class="row"><span>Break-even price per unit</span><span class="gold" id="beOut">—</span></div>
+    <div class="row"><span>Price needed for target margin</span><span class="teal" id="needOut">—</span></div>
+  </div>
+
+  <div class="subhead">Shipping options</div>
+  <div class="rows" style="margin-top:0">
+    <div class="row"><span>Option A landed cost per unit</span><span id="aUnit">—</span></div>
+    <div class="row"><span>Option B landed cost per unit</span><span id="bUnit">—</span></div>
+    <div class="row total"><span>Difference for this shipment</span><span id="diffOut">—</span></div>
+  </div>
+
+  <div class="actions"><button class="primary" id="csvBtn">Export CSV</button><button class="secondary" id="printBtn">Print / Save PDF</button><button class="danger" id="resetBtn">Reset amounts</button></div>
+  <div class="note warning"><strong>Note:</strong> Duty rates depend on the product code and the destination country, and they change. Confirm the rate, the duty base and any import tax rules with your customs broker or the official tariff before you price your goods. This tool does not give customs advice.</div>
+</aside>
+</div>
+<footer class="footer">Landed Cost Calculator v1.1 • Figures are calculated in your browser • No data is sent to a server</footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const amountIds=['goods','freight','insurance','clearance','duty','importTax','sellPrice','sellCost','aFreight','aDays','bFreight','bDays','qty'];
+const ids=['currency','includeImportTax','target',...amountIds];
+const $=id=>document.getElementById(id);
+
+function read(id,{min=0,max=Infinity}={}){
+  const el=$(id),raw=el.value.trim();
+  el.classList.remove('invalid');
+  if(raw==='')return 0;
+  const n=Number(raw);
+  if(!Number.isFinite(n)||n<min||n>max){el.classList.add('invalid');return NaN}
+  return n;
+}
+const money=(n,digits=2)=>{
+  try{return new Intl.NumberFormat(undefined,{style:'currency',currency:$('currency').value,maximumFractionDigits:digits,minimumFractionDigits:digits}).format(n)}
+  catch{return $('currency').value+' '+n.toFixed(digits)}
+};
+const signed=(n,digits=2)=>(n>=0?'+':'−')+money(Math.abs(n),digits);
+
+/* Theme */
+function currentTheme(){
+  const saved=document.documentElement.getAttribute('data-theme');
+  if(saved)return saved;
+  return window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+}
+function paintThemeButton(){$('themeBtn').textContent=currentTheme()==='dark'?'Day mode':'Night mode'}
+$('themeBtn').addEventListener('click',()=>{
+  const next=currentTheme()==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',next);
+  try{localStorage.setItem('app_theme',next)}catch(e){}
+  paintThemeButton();
+});
+
+/* Toast */
+let toastTimer;
+function toast(msg,isErr=false){const t=$('toast');t.textContent=msg;t.className='toast show'+(isErr?' err':'');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.className='toast',2800)}
+
+function setStatus(text,cls){const s=$('status');s.textContent=text;s.className='status'+(cls?' '+cls:'')}
+
+// Landed cost of the whole shipment for one freight figure. Duty is on CIF value (goods + freight + insurance).
+function landed(freight,qty,v){
+  const goodsTotal=v.goods*qty;
+  const cif=goodsTotal+freight+v.insurance;
+  const duty=cif*v.duty/100;
+  const importTax=(cif+duty)*v.importTax/100;
+  const taxCounted=v.includeTax?importTax:0;
+  const total=goodsTotal+freight+v.insurance+v.clearance+duty+taxCounted;
+  return {goodsTotal,freight,insurance:v.insurance,clearance:v.clearance,duty,importTax,taxCounted,total,perUnit:total/qty};
+}
+
+function calculate(){
+  const qty=read('qty',{min:1}),goods=read('goods'),freight=read('freight'),insurance=read('insurance'),
+        clearance=read('clearance'),duty=read('duty',{max:100}),importTax=read('importTax',{max:100}),
+        sellPrice=read('sellPrice'),sellCost=read('sellCost'),
+        aFreight=read('aFreight'),aDays=read('aDays'),bFreight=read('bFreight'),bDays=read('bDays');
+  const includeTax=$('includeImportTax').checked;
+  const tgt=Number($('target').value);
+  $('targetLabel').textContent=tgt+'%';
+
+  if([qty,goods,freight,insurance,clearance,duty,importTax,sellPrice,sellCost,aFreight,aDays,bFreight,bDays].some(Number.isNaN)){
+    setStatus('Check the highlighted fields','bad');return null;
+  }
+  if(qty<1||Math.floor(qty)!==qty){
+    $('qty').classList.add('invalid');setStatus('Enter a whole number of units, at least 1','bad');return null;
+  }
+
+  const v={goods,insurance,clearance,duty,importTax,includeTax};
+  const L=landed(freight,qty,v);
+  const goodsTotal=L.goodsTotal;
+  const feesTotal=freight+insurance+clearance;
+  const perUnit=L.perUnit;
+  const uplift=goods>0?(perUnit-goods)/goods*100:null;
+
+  const allIn=perUnit+sellCost;
+  const profitUnit=sellPrice-allIn;
+  const margin=sellPrice>0?profitUnit/sellPrice*100:null;
+  const batchProfit=profitUnit*qty;
+  const be=allIn;
+  const need=tgt<100?allIn/(1-tgt/100):null;
+
+  const A=landed(aFreight,qty,v),B=landed(bFreight,qty,v);
+  const diff=A.total-B.total;
+
+  $('landedUnit').textContent=money(perUnit);
+  $('landedTotal').textContent=money(L.total);
+  $('uplift').textContent=uplift!==null?uplift.toFixed(1)+'%':'—';
+  const pu=$('profitUnit');pu.textContent=signed(profitUnit);pu.className=profitUnit>=0?'teal':'red';
+
+  $('goodsOut').textContent=money(goodsTotal);
+  $('feesOut').textContent=money(feesTotal);
+  $('dutyOut').textContent=money(L.duty);
+  $('taxOut').textContent=includeTax?money(L.importTax):'Not counted';
+  $('totalOut').textContent=money(L.total);
+
+  $('allInUnit').textContent=money(allIn);
+  const po=$('profitOut');po.textContent=signed(profitUnit)+(margin!==null?' ('+margin.toFixed(1)+'%)':'');po.className=profitUnit>=0?'teal':'red';
+  const bo=$('batchOut');bo.textContent=signed(batchProfit,0);bo.className=batchProfit>=0?'teal':'red';
+  $('beOut').textContent=money(be);
+  $('needOut').textContent=need!==null?money(need):'—';
+
+  $('aUnit').textContent=money(A.perUnit)+' · '+aDays+' days';
+  $('bUnit').textContent=money(B.perUnit)+' · '+bDays+' days';
+  const d=$('diffOut');
+  d.textContent=(diff>=0?'Option B saves ':'Option A saves ')+money(Math.abs(diff),0);
+  d.className=diff!==0?'teal':'';
+
+  const sumAll=goodsTotal+feesTotal+L.duty+L.taxCounted;
+  if(sumAll>0){
+    $('barGoods').style.width=(goodsTotal/sumAll*100)+'%';
+    $('barFees').style.width=(feesTotal/sumAll*100)+'%';
+    $('barDuty').style.width=((L.duty+L.taxCounted)/sumAll*100)+'%';
+  }
+
+  if(profitUnit<0){setStatus('Loss on each unit at this price','bad')}
+  else if(margin!==null&&margin<tgt){setStatus('Profit is below the target margin','')}
+  else{setStatus('Landed cost calculated','good')}
+
+  return {cur:$('currency').value,qty,goods,freight,insurance,clearance,duty,importTax,includeTax,sellPrice,sellCost,tgt,
+          goodsTotal,feesTotal,L,perUnit,uplift,allIn,profitUnit,margin,batchProfit,be,need,A,B,diff,aFreight,aDays,bFreight,bDays};
+}
+
+function record(){const d={};ids.forEach(id=>d[id]=$(id).type==='checkbox'?$(id).checked:$(id).value);return d}
+function apply(d){ids.forEach(id=>{if(d[id]===undefined)return;if($(id).type==='checkbox')$(id).checked=!!d[id];else $(id).value=d[id]});calculate()}
+function getSaved(){try{return JSON.parse(localStorage.getItem('landed_cost_records')||'{}')}catch{return {}}}
+function setSaved(all){try{localStorage.setItem('landed_cost_records',JSON.stringify(all));return true}catch{return false}}
+function refresh(selected=''){const s=$('presetSelect'),all=getSaved();s.innerHTML='<option value="">Choose a saved shipment…</option>';Object.keys(all).sort().forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=k;if(k===selected)o.selected=true;s.appendChild(o)})}
+
+function save(){
+  const name=$('presetName').value.trim();
+  if(!name){toast('Please enter a name for this shipment.',true);return}
+  const all=getSaved();all[name]=record();
+  if(setSaved(all)){refresh(name);toast('Shipment saved in this browser.')}
+  else toast('Could not save. Browser storage may be unavailable.',true);
+}
+
+function exportCSV(){
+  const v=calculate();
+  if(!v){toast('Fix the highlighted fields first.',true);return}
+  const rows=[
+    ['Metric','Value'],
+    ['Currency',v.cur],
+    ['Units in shipment',v.qty],
+    ['Supplier price per unit',v.goods],
+    ['Goods subtotal',v.goodsTotal.toFixed(2)],
+    ['Freight (whole shipment)',v.freight],
+    ['Insurance (whole shipment)',v.insurance],
+    ['Clearance and local delivery',v.clearance],
+    ['Customs duty rate (%)',v.duty],
+    ['Customs duty amount',v.L.duty.toFixed(2)],
+    ['Import tax rate (%)',v.importTax],
+    ['Import tax counted as cost',v.includeTax?'Yes':'No'],
+    ['Import tax amount counted',v.L.taxCounted.toFixed(2)],
+    ['Total landed cost',v.L.total.toFixed(2)],
+    ['Landed cost per unit',v.perUnit.toFixed(2)],
+    ['Extra cost over goods (%)',v.uplift===null?'Not available':v.uplift.toFixed(1)],
+    ['Local selling cost per unit',v.sellCost],
+    ['Selling price per unit',v.sellPrice],
+    ['Profit per unit',v.profitUnit.toFixed(2)],
+    ['Profit for shipment',v.batchProfit.toFixed(2)],
+    ['Break-even price per unit',v.be.toFixed(2)],
+    ['Price for target margin',v.need===null?'Not available':v.need.toFixed(2)],
+    ['Option A total landed cost',v.A.total.toFixed(2)],
+    ['Option A transit days',v.aDays],
+    ['Option B total landed cost',v.B.total.toFixed(2)],
+    ['Option B transit days',v.bDays],
+    ['Difference A minus B',v.diff.toFixed(2)]
+  ];
+  const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='landed-cost-report.csv';a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  toast('CSV downloaded.');
+}
+
+// Two-step reset. Only the amounts are cleared. Currency, duty choices, target margin and the units field are kept.
+let resetArmed=false,resetTimer;
+$('resetBtn').addEventListener('click',()=>{
+  const btn=$('resetBtn');
+  if(!resetArmed){
+    resetArmed=true;btn.textContent='Click again to confirm';
+    resetTimer=setTimeout(()=>{resetArmed=false;btn.textContent='Reset amounts'},3000);
+    return;
+  }
+  clearTimeout(resetTimer);resetArmed=false;btn.textContent='Reset amounts';
+  ['goods','freight','insurance','clearance','aFreight','bFreight','sellPrice','sellCost'].forEach(id=>$(id).value='0');
+  $('presetName').value='';$('presetSelect').value='';
+  calculate();
+  toast('Amounts reset. Currency, duty rates and settings were kept.');
+});
+
+$('saveBtn').addEventListener('click',save);
+$('presetSelect').addEventListener('change',()=>{const name=$('presetSelect').value;if(name){const d=getSaved()[name];if(d){apply(d);toast('Loaded: '+name)}}});
+$('deleteBtn').addEventListener('click',()=>{
+  const name=$('presetSelect').value;
+  if(!name){toast('Choose a saved shipment first.',true);return}
+  const all=getSaved();delete all[name];
+  if(setSaved(all)){refresh();toast('Shipment deleted.')}
+});
+$('csvBtn').addEventListener('click',exportCSV);
+$('printBtn').addEventListener('click',()=>window.print());
+ids.forEach(id=>$(id).addEventListener(id==='currency'||$(id).type==='checkbox'?'change':'input',calculate));
+paintThemeButton();
+refresh();calculate();
+</script>
+</body>
+</html>
